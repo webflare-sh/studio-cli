@@ -1,0 +1,171 @@
+{
+  "locale": "en",
+  "description": "Anchored sections with every width, spacing and color mode",
+  "pages": {
+    "en": {
+      "title": "Garden paths",
+      "sections": [
+        {
+          "width": "regular",
+          "spacing": "regular",
+          "anchor": "gate",
+          "colorMode": null,
+          "blocks": [
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "Begin at the gate."
+              ]
+            }
+          ]
+        },
+        {
+          "width": "large",
+          "spacing": "compact",
+          "anchor": "meadow",
+          "colorMode": "light",
+          "blocks": [
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "Cross the open meadow."
+              ]
+            }
+          ]
+        },
+        {
+          "width": "full",
+          "spacing": "none",
+          "anchor": "grove",
+          "colorMode": "dark",
+          "blocks": [
+            {
+              "blockType": "image",
+              "src": "/media/garden/w960",
+              "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+              "alt": "Hills at dawn",
+              "width": 960,
+              "height": 640
+            },
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "Rest under the trees."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "de": {
+      "title": "Gartenwege",
+      "sections": [
+        {
+          "width": "regular",
+          "spacing": "regular",
+          "anchor": "gate",
+          "colorMode": null,
+          "blocks": [
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "Beginnen Sie am Tor."
+              ]
+            }
+          ]
+        },
+        {
+          "width": "large",
+          "spacing": "compact",
+          "anchor": "meadow",
+          "colorMode": "light",
+          "blocks": [
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "Überqueren Sie die Wiese."
+              ]
+            }
+          ]
+        },
+        {
+          "width": "full",
+          "spacing": "none",
+          "anchor": "grove",
+          "colorMode": "dark",
+          "blocks": [
+            {
+              "blockType": "image",
+              "src": "/media/garden/w960",
+              "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+              "alt": "Hügel im Morgenlicht",
+              "width": 960,
+              "height": 640
+            },
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "Ruhen Sie unter den Bäumen."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ar": {
+      "title": "ممرات الحديقة",
+      "sections": [
+        {
+          "width": "regular",
+          "spacing": "regular",
+          "anchor": "gate",
+          "colorMode": null,
+          "blocks": [
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "ابدأ من البوابة."
+              ]
+            }
+          ]
+        },
+        {
+          "width": "large",
+          "spacing": "compact",
+          "anchor": "meadow",
+          "colorMode": "light",
+          "blocks": [
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "اعبر المرج."
+              ]
+            }
+          ]
+        },
+        {
+          "width": "full",
+          "spacing": "none",
+          "anchor": "grove",
+          "colorMode": "dark",
+          "blocks": [
+            {
+              "blockType": "image",
+              "src": "/media/garden/w960",
+              "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+              "alt": "تلال عند الفجر",
+              "width": 960,
+              "height": 640
+            },
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "استرح تحت الأشجار."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

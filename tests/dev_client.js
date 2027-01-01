@@ -24,7 +24,7 @@ class URL {
 let reloads = 0
 const location = {
   origin: 'http://localhost:4173',
-  search: '?preset=sky&mode=dark',
+  search: '?preset=sky&mode=dark&scenario=legacy-intro',
   reload() { reloads++ }
 }
 const timers = []
@@ -85,7 +85,7 @@ function reconnect(expectedCss) {
   assert(prior.closed && stream !== prior, 'retry must open a new stream')
   for (const [key, value] of Object.entries({
     instance_id: 'abc', doc_rev: '2', css_rev: expectedCss,
-    locale: 'de', preset: 'sky', mode: 'dark'
+    locale: 'de', scenario: 'legacy-intro', preset: 'sky', mode: 'dark'
   })) {
     assert(stream.query.get(key) === value, 'wrong reconnect parameter ' + key)
   }
@@ -137,6 +137,7 @@ function disclosureAndNavigation() {
     const url = new URL(link.href)
     assert(url.searchParams.get('preset') === 'sky' && url.searchParams.get('mode') === 'dark',
       'fixture navigation lost the selection')
+    assert(url.searchParams.get('scenario') === 'legacy-intro', 'navigation lost the scenario')
   }
   assert(new URL(alternate.href).searchParams.get('locale') === 'ar', 'wrong alternate locale')
 }

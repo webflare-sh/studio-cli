@@ -5,13 +5,15 @@ use rquickjs::{Function, Object, Persistent};
 use serde::Deserialize;
 
 use super::{
-    BundleData, BundleEntry, Renderer, artifact, bundle_files, json_error, manifest_source,
+    BundleData, BundleEntry, Renderer, bundle_files, fixtures, json_error, manifest_source,
 };
 use crate::{CliError, diagnostics::Family};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PreviewRequest {
-    pub locale: String,
+    pub scenario: String,
+    /// Leave unset to follow the selected scenario's initial locale.
+    pub locale: Option<String>,
     pub preset: Option<String>,
     /// Leave unset to use the theme's color mode or the fixture's branding.
     pub mode: Option<String>,
@@ -20,7 +22,8 @@ pub struct PreviewRequest {
 impl Default for PreviewRequest {
     fn default() -> Self {
         Self {
-            locale: "en".into(),
+            scenario: "default".into(),
+            locale: None,
             preset: None,
             mode: None,
         }
@@ -28,9 +31,18 @@ impl Default for PreviewRequest {
 }
 
 impl PreviewRequest {
-    pub(crate) fn check(&self) -> Result<(), CliError> {
+    pub(crate) fn check(&self) -> Result<&str, CliError> {
         let invalid = |message| CliError::new(Family::Cli, "invalid-arguments", message);
-        if !matches!(self.locale.as_str(), "en" | "de" | "ar") {
+        let scenario = fixtures::catalog()?
+            .scenarios
+            .iter()
+            .find(|scenario| scenario.id == self.scenario)
+            .ok_or_else(|| {
+                invalid("Unknown preview scenario")
+                    .with_hint("Run theme dev --list-scenarios to see the available IDs.")
+            })?;
+        let locale = self.locale.as_deref().unwrap_or(scenario.locale);
+        if !matches!(locale, "en" | "de" | "ar") {
             return Err(invalid("Expected locale en, de or ar"));
         }
         if !matches!(self.mode.as_deref(), None | Some("light" | "dark")) {
@@ -46,7 +58,7 @@ impl PreviewRequest {
                 return Err(invalid("Expected a preset key"));
             }
         }
-        Ok(())
+        Ok(locale)
     }
 }
 
@@ -78,6 +90,7 @@ impl Renderer {
         &self,
         entries: &[BundleEntry],
     ) -> Result<PreparedPreview<'_>, CliError> {
+        let catalog = fixtures::catalog()?;
         let render = self
             .engine
             .execute_with_manifest(manifest_source(entries), |ctx| {
@@ -97,9 +110,12 @@ impl Renderer {
                         sources.set(entry.path.as_str(), source)?;
                     }
                 }
+                let scenarios = Object::new(ctx.clone())?;
+                for scenario in &catalog.scenarios {
+                    scenarios.set(scenario.id, ctx.json_parse(scenario.source)?)?;
+                }
                 let prepare: Function = ctx.eval(include_str!("preview.js"))?;
-                let render: Function =
-                    prepare.call((report, sources, ctx.json_parse(artifact::PAGES)?))?;
+                let render: Function = prepare.call((report, sources, scenarios))?;
                 Ok(Persistent::save(ctx, render))
             })?;
         let assets = entries
@@ -126,11 +142,12 @@ impl Renderer {
 
 impl PreparedPreview<'_> {
     pub fn render(&self, request: &PreviewRequest) -> Result<PreviewBundle, CliError> {
-        request.check()?;
+        let locale = request.check()?;
         let json: Option<String> = self.renderer.engine.execute(|ctx| {
             let render = self.render.clone().restore(ctx)?;
             render.call((
-                request.locale.as_str(),
+                request.scenario.as_str(),
+                locale,
                 request.preset.as_deref(),
                 request.mode.as_deref(),
             ))

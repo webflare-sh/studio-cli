@@ -1,0 +1,204 @@
+{
+  "locale": "en",
+  "description": "Legacy hero siblings, a page-title heading and an image followed by a column action",
+  "pages": {
+    "en": {
+      "title": "The old orchard",
+      "sections": [
+        {
+          "width": "regular",
+          "spacing": "regular",
+          "anchor": "history",
+          "blocks": [
+            {
+              "blockType": "hero",
+              "intro": "A walk through time."
+            },
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "These trees grew from saved seeds."
+              ]
+            },
+            {
+              "blockType": "cta",
+              "link": {
+                "label": "Read the journal",
+                "href": "/archive"
+              }
+            }
+          ]
+        },
+        {
+          "width": "large",
+          "spacing": "regular",
+          "anchor": "trail",
+          "blocks": [
+            {
+              "blockType": "columns",
+              "slots": {
+                "left": [
+                  {
+                    "blockType": "image",
+                    "src": "/media/garden/w960",
+                    "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                    "alt": "Hills at dawn",
+                    "width": 960,
+                    "height": 640
+                  },
+                  {
+                    "blockType": "cta",
+                    "link": {
+                      "label": "View the map",
+                      "href": "/archive"
+                    }
+                  }
+                ],
+                "right": [
+                  {
+                    "blockType": "richText",
+                    "paragraphs": [
+                      "Take the lower path."
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "de": {
+      "title": "Der alte Obstgarten",
+      "sections": [
+        {
+          "width": "regular",
+          "spacing": "regular",
+          "anchor": "history",
+          "blocks": [
+            {
+              "blockType": "hero",
+              "intro": "Ein Spaziergang durch die Zeit."
+            },
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "Diese Bäume wuchsen aus gesammelten Samen."
+              ]
+            },
+            {
+              "blockType": "cta",
+              "link": {
+                "label": "Zum Tagebuch",
+                "href": "/de/archive"
+              }
+            }
+          ]
+        },
+        {
+          "width": "large",
+          "spacing": "regular",
+          "anchor": "trail",
+          "blocks": [
+            {
+              "blockType": "columns",
+              "slots": {
+                "left": [
+                  {
+                    "blockType": "image",
+                    "src": "/media/garden/w960",
+                    "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                    "alt": "Hügel im Morgenlicht",
+                    "width": 960,
+                    "height": 640
+                  },
+                  {
+                    "blockType": "cta",
+                    "link": {
+                      "label": "Karte ansehen",
+                      "href": "/de/archive"
+                    }
+                  }
+                ],
+                "right": [
+                  {
+                    "blockType": "richText",
+                    "paragraphs": [
+                      "Folgen Sie dem unteren Weg."
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "ar": {
+      "title": "البستان القديم",
+      "sections": [
+        {
+          "width": "regular",
+          "spacing": "regular",
+          "anchor": "history",
+          "blocks": [
+            {
+              "blockType": "hero",
+              "intro": "نزهة عبر الزمن."
+            },
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "نمت هذه الأشجار من بذور محفوظة."
+              ]
+            },
+            {
+              "blockType": "cta",
+              "link": {
+                "label": "اقرأ اليوميات",
+                "href": "/ar/archive"
+              }
+            }
+          ]
+        },
+        {
+          "width": "large",
+          "spacing": "regular",
+          "anchor": "trail",
+          "blocks": [
+            {
+              "blockType": "columns",
+              "slots": {
+                "left": [
+                  {
+                    "blockType": "image",
+                    "src": "/media/garden/w960",
+                    "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                    "alt": "تلال عند الفجر",
+                    "width": 960,
+                    "height": 640
+                  },
+                  {
+                    "blockType": "cta",
+                    "link": {
+                      "label": "عرض الخريطة",
+                      "href": "/ar/archive"
+                    }
+                  }
+                ],
+                "right": [
+                  {
+                    "blockType": "richText",
+                    "paragraphs": [
+                      "اسلك المسار السفلي."
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

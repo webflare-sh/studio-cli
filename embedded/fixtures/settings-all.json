@@ -1,0 +1,125 @@
+{
+  "locale": "de",
+  "description": "Setting overrides, media and page references, localized fallback and explicit clears",
+  "pages": {
+    "en": {
+      "title": "Garden notebook",
+      "sections": [
+        {
+          "width": "regular",
+          "spacing": "regular",
+          "blocks": [
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "Record the first bloom."
+              ]
+            },
+            {
+              "blockType": "cta",
+              "link": {
+                "label": "Browse notes",
+                "href": "/archive"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "de": {
+      "title": "Gartennotizen",
+      "sections": [
+        {
+          "width": "regular",
+          "spacing": "regular",
+          "blocks": [
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "Notieren Sie die erste Blüte."
+              ]
+            },
+            {
+              "blockType": "cta",
+              "link": {
+                "label": "Notizen lesen",
+                "href": "/de/archive"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "ar": {
+      "title": "دفتر الحديقة",
+      "sections": [
+        {
+          "width": "regular",
+          "spacing": "regular",
+          "blocks": [
+            {
+              "blockType": "richText",
+              "paragraphs": [
+                "سجل أول زهرة."
+              ]
+            },
+            {
+              "blockType": "cta",
+              "link": {
+                "label": "تصفح الملاحظات",
+                "href": "/ar/archive"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "overrides": {
+    "colorMode": "dark",
+    "primaryColor": "#286044",
+    "accentColor": "#d49b4d",
+    "contentRadius": 16,
+    "bodyFont": "system-ui",
+    "showSiteName": false,
+    "logo": 1,
+    "tagline": {
+      "en": "Notes from the greenhouse",
+      "ar": ""
+    },
+    "ink": "#286044",
+    "gap": 0,
+    "showName": false,
+    "caption": {
+      "en": "Notes from the greenhouse"
+    },
+    "note": {
+      "en": "Open daily",
+      "de": null
+    },
+    "notice": {
+      "en": "New beds",
+      "de": ""
+    },
+    "signature": "Garden team",
+    "more": {
+      "kind": "page",
+      "page": 2
+    }
+  },
+  "images": {
+    "1": {
+      "src": "/media/garden/w480",
+      "alt": "Orchard emblem",
+      "width": 480,
+      "height": 320
+    }
+  },
+  "links": {
+    "2": {
+      "en": "/archive",
+      "de": "/de/archive",
+      "ar": "/ar/archive"
+    }
+  }
+}

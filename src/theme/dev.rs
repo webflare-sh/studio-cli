@@ -22,7 +22,7 @@ use super::{read_bundle, supplied_metadata, unsafe_path};
 use crate::CliError;
 use crate::diagnostics::{self, Family};
 use crate::renderer::{
-    BundleEntry, PreparedPreview, PreviewBundle, PreviewRequest, Renderer, RuntimeLimits,
+    BundleEntry, PreparedPreview, PreviewBundle, PreviewRequest, Renderer, RuntimeLimits, fixtures,
 };
 
 const POLL_INTERVAL: Duration = Duration::from_millis(200);
@@ -40,9 +40,15 @@ pub struct DevOptions {
     /// Port to listen on (0 selects an available port)
     #[arg(long, default_value_t = DEFAULT_PORT)]
     pub port: u16,
-    /// Page snapshot to preview
-    #[arg(long, default_value = "en", value_parser = ["en", "de", "ar"])]
-    pub locale: String,
+    /// Built-in preview scenario
+    #[arg(long, default_value = "default", value_name = "ID")]
+    pub scenario: String,
+    /// List built-in scenarios and exit without starting a server
+    #[arg(long, conflicts_with = "scenario")]
+    pub list_scenarios: bool,
+    /// Override the scenario's initial locale
+    #[arg(long, value_parser = ["en", "de", "ar"])]
+    pub locale: Option<String>,
     /// Apply a preset from theme.json
     #[arg(long, value_name = "KEY")]
     pub preset: Option<String>,
@@ -57,7 +63,9 @@ impl Default for DevOptions {
             path: ".".into(),
             host: DEFAULT_HOST.into(),
             port: DEFAULT_PORT,
-            locale: "en".into(),
+            scenario: "default".into(),
+            list_scenarios: false,
+            locale: None,
             preset: None,
             mode: None,
         }
@@ -69,6 +77,7 @@ pub struct DevServer {
     address: SocketAddr,
     path: PathBuf,
     defaults: PreviewRequest,
+    catalog_json: Vec<u8>,
     shutdown: Arc<AtomicBool>,
 }
 
@@ -101,11 +110,15 @@ impl DevServer {
                 })?,
         };
         let defaults = PreviewRequest {
+            scenario: options.scenario,
             locale: options.locale,
             preset: options.preset,
             mode: options.mode,
         };
         defaults.check()?;
+        let catalog_json = serde_json::to_vec(fixtures::catalog()?).map_err(|error| {
+            CliError::new(Family::Internal, "invalid-fixtures", error.to_string())
+        })?;
         check_directory(&options.path)?;
         let listener = TcpListener::bind((host, options.port)).map_err(server_error)?;
         listener.set_nonblocking(true).map_err(server_error)?;
@@ -115,6 +128,7 @@ impl DevServer {
             address,
             path: options.path,
             defaults,
+            catalog_json,
             shutdown: Arc::new(AtomicBool::new(false)),
         })
     }
@@ -198,6 +212,13 @@ impl DevServer {
         let (path, query) = target.split_once('?').unwrap_or((target, ""));
         let locale = match path {
             "/" | "/__wf_dev/tokens.css" | "/__wf_dev/theme.css" | "/__wf_dev/events" => None,
+            "/__wf_dev/scenarios" => {
+                return Some(http::ok(
+                    stream,
+                    "application/json; charset=utf-8",
+                    &self.catalog_json,
+                ));
+            }
             "/media/garden/w480" | "/media/garden/w960" => {
                 return Some(http::ok(
                     stream,
@@ -219,7 +240,7 @@ impl DevServer {
             return Some(http::bad_request(stream));
         };
         if let Some(locale) = locale {
-            request.locale = locale.into();
+            request.locale = Some(locale.into());
         }
         if path == "/__wf_dev/events" {
             if clients.len() >= 64 {
@@ -406,6 +427,9 @@ impl fmt::Display for Started {
 }
 
 pub(crate) fn run(options: DevOptions, json: bool) -> Result<(), CliError> {
+    if options.list_scenarios {
+        return diagnostics::success("data", fixtures::catalog()?, json);
+    }
     let server = DevServer::bind(options)?;
     let url = format!("http://{}/", server.local_addr());
     server.serve(RuntimeLimits::default(), || {

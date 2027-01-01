@@ -19,8 +19,11 @@ body { margin: 0 }
 }
 [data-wf-consent] {
   position: fixed; inset: auto 1rem 1rem; margin-inline: auto; width: fit-content;
-  max-width: calc(100% - 4rem); border-radius: .75rem; box-shadow: 0 2px 24px #17243740;
+  max-width: calc(100% - 4rem); max-height: calc(100vh - 4rem); overflow: auto;
+  border-radius: .75rem; box-shadow: 0 2px 24px #17243740;
 }
+[data-wf-consent] label { display: block; margin-block: .5rem }
+[data-wf-consent] summary { cursor: pointer }
 [data-wf-consent] button { margin-inline-start: .5rem; padding: .4rem .75rem; font: inherit }
 [data-wf-language] a { margin-inline-end: 1rem }
 [data-wf-dev-error] {

@@ -1,4 +1,4 @@
-//! Verification shared by the embedded Starter and conformance snapshots.
+//! Shared verification for the embedded snapshots.
 
 use std::collections::BTreeMap;
 use std::fmt;

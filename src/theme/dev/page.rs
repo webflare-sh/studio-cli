@@ -1,3 +1,5 @@
+use percent_encoding::percent_decode_str;
+
 use super::Revisions;
 use crate::CliError;
 use crate::renderer::{PreviewBundle, PreviewRequest};
@@ -13,16 +15,28 @@ pub(super) fn fixture_locale(path: &str) -> Option<&'static str> {
 
 pub(super) fn selection(defaults: &PreviewRequest, query: &str) -> Option<PreviewRequest> {
     let mut request = defaults.clone();
+    let mut seen_scenario = false;
     for field in query.split('&') {
         let (key, value) = field.split_once('=').unwrap_or((field, ""));
-        match key {
-            "locale" => request.locale = value.into(),
+        // URLSearchParams decodes names and reads the first occurrence.
+        match percent_decode_str(key).decode_utf8_lossy().as_ref() {
+            "scenario" if seen_scenario => return None,
+            "scenario" => {
+                seen_scenario = true;
+                request.scenario = value.into();
+            }
+            "locale" => request.locale = Some(value.into()),
             "preset" => request.preset = Some(value.into()),
             "mode" => request.mode = Some(value.into()),
             _ => {}
         }
     }
-    request.check().ok()?;
+    // Share a cache entry with the stylesheets and event stream, which
+    // always request the document's explicit locale.
+    let locale = request.check().ok()?;
+    if request.locale.is_none() {
+        request.locale = Some(locale.into());
+    }
     Some(request)
 }
 
@@ -78,7 +92,7 @@ pub(super) fn document(
     revisions: &Revisions,
 ) -> String {
     // All values have passed PreviewRequest::check and are URL-safe.
-    let mut query = format!("?locale={}", request.locale);
+    let mut query = format!("?locale={}", bundle.locale);
     if let Some(key) = &request.preset {
         query.push_str("&amp;preset=");
         query.push_str(key);
@@ -87,6 +101,8 @@ pub(super) fn document(
         query.push_str("&amp;mode=");
         query.push_str(mode);
     }
+    query.push_str("&amp;scenario=");
+    query.push_str(&request.scenario);
     let styles = format!(
         r#"<link data-wf-dev-css rel="stylesheet" href="/__wf_dev/tokens.css{query}">
 <link data-wf-dev-css rel="stylesheet" href="/__wf_dev/theme.css{query}">"#
@@ -104,9 +120,10 @@ pub(super) fn document(
 
 pub(super) fn error(error: &CliError, request: &PreviewRequest, revisions: &Revisions) -> String {
     let diagnostic = serde_json::json!(error);
+    let locale = request.locale.as_deref().expect("resolved preview locale");
     layout(
-        &request.locale,
-        "ltr",
+        locale,
+        if locale == "ar" { "rtl" } else { "ltr" },
         "Theme preview error",
         "",
         "",

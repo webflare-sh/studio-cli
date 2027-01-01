@@ -7,6 +7,8 @@ with `theme push`.
 The remaining theme commands check arguments and any required configuration,
 then return `not-implemented` (exit 6).
 
+[Build your first theme](docs/onboarding.md) with the offline preview scenarios.
+
 ## Build and install
 
 Use Rust 1.85 or newer and a C compiler for QuickJS. The build uses prebuilt
@@ -47,7 +49,7 @@ Global options can appear before or after a subcommand.
 | `theme validate` | Offline | `[PATH]` `[--previous <PATH>]` `[--json]` |
 | `theme schema` | Offline | Prints the JSON Schema for `theme.json` |
 | `theme types` | Offline | `[PATH]` `[--out <FILE>]` |
-| `theme dev` | Offline | `[PATH]` `[--host <HOST>]` `[--port <PORT>]` `[--locale <LOCALE>]` `[--preset <KEY>]` `[--mode <MODE>]` |
+| `theme dev` | Offline | `[PATH]` `[--scenario <ID>]` `[--host <HOST>]` `[--port <PORT>]` `[--locale <LOCALE>]` `[--preset <KEY>]` `[--mode <MODE>]` or `--list-scenarios` |
 | `theme push` | Remote, offline with `--dry-run` | `[PATH]` `[--tenant <ID>]` `[--system]` `[--draft]` `[--dry-run]` `[--idempotency-key <KEY>]` |
 | `theme versions` | Remote | `--theme <KEY>` |
 | `theme preview`, `theme promote`, `theme rollback`, `theme deprecate` | Remote | `--release <ID>` (required) |
@@ -117,7 +119,8 @@ accepts only loopback IP addresses or `localhost` for `--host`. Press Ctrl+C to 
 
 ```sh
 webflare-studio theme dev
-webflare-studio theme dev ./garden --locale de --mode dark
+webflare-studio theme dev --list-scenarios
+webflare-studio theme dev ./garden --scenario multilingual-de --mode dark
 webflare-studio theme dev ./garden --port 0 --preset sky
 ```
 
@@ -126,13 +129,20 @@ sample pages. Preview works offline with no credentials, separate runtime or
 checkout of this repository. The CLI applies the same bundle checks as
 `theme validate`, generates token CSS and compiles the theme's stylesheets.
 
+The CLI verifies the pinned SHA-256 manifest and each file in `embedded/fixtures/`
+before use. List the [seven scenarios](docs/onboarding.md#try-the-seven-scenarios)
+without a theme or server using `theme dev --list-scenarios`. Add `--json` to
+read `data.scenarios`. The loopback server also serves the catalog as JSON at
+`/__wf_dev/scenarios`.
+
 Change the preview in one tab by adding query parameters to `/`. For example,
-`/?locale=ar&mode=light` previews the Arabic page with right-to-left layout.
+`/?scenario=rtl-ar&mode=light` previews the Arabic page with right-to-left layout.
 
 | Flag | Query parameter | Values and defaults |
 | --- | --- | --- |
-| `--locale` | `locale` | `en` (default), `de` or `ar` |
-| `--preset` | `preset` | A key from the theme's `presets` array, such as `sky` if declared. Defaults to the theme's settings without a preset. |
+| `--scenario` | `scenario` | An embedded scenario ID. Defaults to `default` (English). |
+| `--locale` | `locale` | `en`, `de` or `ar`. Defaults to the selected scenario’s initial locale. |
+| `--preset` | `preset` | A key from the theme's `presets` array, such as `sky` if declared. Preset values take precedence over scenario overrides. For localized text, this applies per locale. |
 | `--mode` | `mode` | `light` or `dark`. Defaults to the resolved `colorMode` setting, then the sample page's branding. |
 
 Save a stylesheet to replace the compiled CSS without losing form entries or
@@ -145,7 +155,9 @@ The preview includes a language disclosure, a dismissible consent banner and
 local form feedback. Submissions never leave the browser and consent choices
 are temporary. On small screens the script connects a header's
 `[data-menu-toggle]` button to its `[data-menu-panel]`. Sample images use a
-local placeholder. The sample pages cover one page per locale.
+local placeholder. The preview marks forms configured for Turnstile with
+`data-wf-turnstile="mock"`. This inert offline marker loads no widget and
+runs no challenge.
 
 The browser loads `/__wf_dev/tokens.css`, `/__wf_dev/theme.css` and the
 `/__wf_dev/events` event stream from the local server. Liquid asset references
