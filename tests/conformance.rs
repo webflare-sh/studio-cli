@@ -131,7 +131,13 @@ fn studio_c5_matches_every_golden_and_diagnostic() {
 
 #[test]
 fn validation_maps_studio_exceptions() {
-    let renderer = Renderer::new(RuntimeLimits::default()).unwrap();
+    let mut limits = RuntimeLimits::default();
+    // On macOS CI, expanded Render budget probes can exceed the default timeout
+    // when the full corpus runs alongside this test in debug builds.
+    if cfg!(debug_assertions) {
+        limits.timeout = Duration::from_secs(60);
+    }
+    let renderer = Renderer::new(limits).unwrap();
     for case in cases() {
         let error = renderer
             .validate_theme_bundle(&case.files, case.previous.as_ref())
