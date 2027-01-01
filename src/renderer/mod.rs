@@ -57,9 +57,23 @@ impl std::fmt::Debug for Renderer {
     }
 }
 
+/// Minimum QuickJS heap required to compile the embedded renderer script safely.
+/// QuickJS's bytecode compiler can abort on debug assertions if OOM occurs mid-parse.
+const MIN_STARTUP_MEMORY_BYTES: usize = 16 * 1024 * 1024;
+
 impl Renderer {
     pub fn new(limits: RuntimeLimits) -> Result<Self, CliError> {
         let (script, categories) = artifact::verified_artifact()?;
+        if limits.memory_limit_bytes < MIN_STARTUP_MEMORY_BYTES {
+            return Err(CliError::new(
+                Family::Internal,
+                "renderer-memory-limit",
+                format!(
+                    "QuickJS memory limit ({} bytes) is below the minimum startup requirement ({MIN_STARTUP_MEMORY_BYTES} bytes)",
+                    limits.memory_limit_bytes
+                ),
+            ));
+        }
         let engine = Engine::new(limits, categories)?;
         let version = engine.execute(|ctx| {
             ctx.eval::<(), _>(script)?;
