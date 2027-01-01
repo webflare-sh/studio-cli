@@ -1,93 +1,161 @@
-use std::fmt;
+mod lifecycle;
+mod upload;
+
+use std::num::NonZeroU64;
 use std::time::Duration;
 
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer, Serialize};
-use ureq::Agent;
+use ureq::http::Response;
 use ureq::tls::{Certificate, TlsConfig};
+use ureq::{Agent, Body};
 
 use crate::config::RemoteConfig;
 use crate::diagnostics::{Diagnostic, Family};
-use crate::theme::ThemePackage;
 
-#[derive(Deserialize, Serialize)]
-#[serde(untagged)]
-pub(crate) enum ReleaseId {
-    Number(u64),
-    Text(String),
+pub(crate) use lifecycle::{Action, PostError, Preview, Transition, Versions};
+pub(crate) use upload::Release as UploadedRelease;
+
+enum Operation {
+    Upload,
+    Lifecycle,
 }
 
-impl fmt::Display for ReleaseId {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Number(id) => id.fmt(f),
-            Self::Text(id) => f.write_str(id),
+pub(crate) struct Releases<'a> {
+    config: &'a RemoteConfig,
+    agent: Agent,
+    url: String,
+}
+
+impl<'a> Releases<'a> {
+    pub fn new(config: &'a RemoteConfig, tenant: Option<NonZeroU64>) -> Self {
+        let scope = match tenant {
+            Some(id) => format!("tenants/{id}"),
+            None => "system".to_owned(),
+        };
+        Self {
+            config,
+            agent: api_agent(config.api_url()),
+            url: format!(
+                "{}/api/extensions/{scope}/themes/releases",
+                config.api_url()
+            ),
+        }
+    }
+
+    fn http_error(&self, mut response: Response<Body>, operation: Operation) -> Diagnostic {
+        use Operation::{Lifecycle, Upload};
+        let status = response.status().as_u16();
+        if self.config.contains_token(&status.to_string()) {
+            return invalid_response();
+        }
+        match (status, &operation) {
+            (200..=299, Lifecycle) => invalid_response(),
+            (401 | 403, Upload) => Diagnostic::new(
+                Family::Auth,
+                "upload-denied",
+                format!("Studio denied the theme upload (HTTP {status})."),
+            )
+            .with_hint("Check the API token, publishing permissions and plan."),
+            (401, Lifecycle) => Diagnostic::new(
+                Family::Auth,
+                "unauthorized",
+                "Studio rejected the API credentials (HTTP 401).",
+            )
+            .with_hint("Check WEBFLARE_API_TOKEN or the system publisher secret."),
+            (403, Lifecycle) => Diagnostic::new(
+                Family::Auth,
+                "forbidden",
+                "Studio denied the release request (HTTP 403).",
+            )
+            .with_hint(
+                "Custom tenant themes require a Growth or Enterprise plan. \
+                 For system releases, check system publisher authorization.",
+            ),
+            (404, Lifecycle) => Diagnostic::new(
+                Family::Network,
+                "not-found",
+                "Studio could not find the requested release or preview (HTTP 404).",
+            )
+            .with_hint(
+                "Check the release ID and scope. For previews, check the draft state and staging \
+                 host availability, then request a new grant if the previous one expired.",
+            ),
+            (409, Upload) => Diagnostic::new(
+                Family::Network,
+                "upload-conflict",
+                "The theme version or idempotency key is already bound to another upload (HTTP 409).",
+            )
+            .with_hint(
+                "Bump the version in theme.json for changed files, or use a new --idempotency-key \
+                 for a different upload.",
+            ),
+            (409, Lifecycle) => Diagnostic::new(
+                Family::Network,
+                "conflict",
+                "Studio rejected the release transition (HTTP 409).",
+            )
+            .with_hint(
+                "Check the release state with webflare-studio theme versions. \
+                 The transition may be invalid or the release deprecated.",
+            ),
+            (422, _) | (400 | 413, Upload) => {
+                let fallback = match operation {
+                    Upload => "upload-validation",
+                    Lifecycle => "release-validation",
+                };
+                let body = read_body(&mut response).unwrap_or_default();
+                validation_error(self.config, status, &body, fallback)
+            }
+            (_, Upload) => Diagnostic::new(
+                Family::Network,
+                "upload-failed",
+                format!("Studio returned HTTP {status} during the theme upload."),
+            )
+            .with_hint("Check the API URL and retry with the same idempotency key."),
+            _ => Diagnostic::new(
+                Family::Network,
+                "request-failed",
+                format!("Studio returned HTTP {status} for the release request."),
+            )
+            .with_hint("Check the API URL and release state, then retry when Studio is available."),
         }
     }
 }
 
-#[derive(Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct Release {
-    pub id: ReleaseId,
-    pub key: String,
-    pub version: String,
-    #[serde(default, deserialize_with = "present_digest", skip_serializing)]
-    digest: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    schema_version: Option<u64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    deprecated: Option<bool>,
+pub(crate) fn invalid_response() -> Diagnostic {
+    Diagnostic::new(
+        Family::Network,
+        "invalid-response",
+        "Invalid Studio release response.",
+    )
 }
 
-#[derive(Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct Upload {
-    pub release: Release,
-    pub fallback_blocks: Vec<String>,
-    #[serde(default, deserialize_with = "present_digest", skip_serializing)]
-    digest: Option<String>,
+fn read_body(response: &mut Response<Body>) -> Result<Vec<u8>, ureq::Error> {
+    response
+        .body_mut()
+        .with_config()
+        .limit(1024 * 1024)
+        .read_to_vec()
+}
+
+fn decode<T: DeserializeOwned>(body: &[u8]) -> Result<T, Diagnostic> {
+    serde_json::from_slice(body).map_err(|_| invalid_response())
+}
+
+// Check the redacted data before it can feed either output format or a later request.
+// Numbers (including IDs, cursors and diagnostic locations) cannot be redacted in place.
+fn checked_response<T: Serialize>(config: &RemoteConfig, data: T) -> Result<T, Diagnostic> {
+    let serialized = serde_json::to_string(&data).map_err(|_| invalid_response())?;
+    if config.contains_token(&serialized) {
+        return Err(invalid_response());
+    }
+    Ok(data)
 }
 
 // A digest may be omitted. If supplied, it must be a string, even on a replay.
 fn present_digest<'de, D: Deserializer<'de>>(value: D) -> Result<Option<String>, D::Error> {
     String::deserialize(value).map(Some)
-}
-
-fn verified_upload(
-    config: &RemoteConfig,
-    package: &ThemePackage,
-    body: &[u8],
-) -> Result<Upload, Diagnostic> {
-    let invalid = || {
-        Diagnostic::new(
-            Family::Network,
-            "invalid-response",
-            "Invalid Studio release response.",
-        )
-    };
-    let mut result: Upload = serde_json::from_slice(body).map_err(|_| invalid())?;
-    let release = &mut result.release;
-    if release.key != package.key
-        || release.version != package.version
-        || release
-            .digest
-            .as_ref()
-            .is_some_and(|d| d != &package.digest)
-        || result.digest.as_ref().is_some_and(|d| d != &package.digest)
-    {
-        return Err(invalid());
-    }
-
-    // Compare the original values before redacting any echoed credentials.
-    if let ReleaseId::Text(id) = &mut release.id {
-        *id = config.redact(id);
-    }
-    release.key = config.redact(&release.key);
-    release.version = config.redact(&release.version);
-    for block in &mut result.fallback_blocks {
-        *block = config.redact(block);
-    }
-    Ok(result)
 }
 
 #[derive(Deserialize)]
@@ -97,6 +165,7 @@ struct ValidationErrors {
 
 #[derive(Deserialize)]
 struct ValidationError {
+    family: Option<String>,
     code: String,
     message: String,
     file: Option<String>,
@@ -104,7 +173,15 @@ struct ValidationError {
     column: Option<usize>,
 }
 
-fn validation_error(config: &RemoteConfig, status: u16, body: &[u8]) -> Diagnostic {
+fn validation_error(
+    config: &RemoteConfig,
+    status: u16,
+    body: &[u8],
+    fallback_code: &str,
+) -> Diagnostic {
+    const HINT: &str = "Check settings compatibility with webflare-studio theme validate \
+                        --previous <PATH>. Fix validation errors and upload a new version \
+                        for changed files.";
     // Match the single diagnostic returned by local validation.
     let first = serde_json::from_slice::<ValidationErrors>(body)
         .ok()
@@ -112,33 +189,35 @@ fn validation_error(config: &RemoteConfig, status: u16, body: &[u8]) -> Diagnost
     let Some(error) = first else {
         return Diagnostic::new(
             Family::Bundle,
-            "upload-validation",
-            format!("Studio rejected the theme bundle (HTTP {status})."),
-        );
+            fallback_code,
+            format!("Studio rejected the theme release (HTTP {status})."),
+        )
+        .with_hint(HINT);
+    };
+    // An unknown family must not change the validation exit status or lose the code.
+    let family = match error.family.as_deref() {
+        Some("manifest") => Family::Manifest,
+        Some("liquid") => Family::Liquid,
+        Some("render") => Family::Render,
+        Some("css") => Family::Css,
+        Some("settings") => Family::Settings,
+        None if error.code == "incompatible-settings" => Family::Manifest,
+        _ => Family::Bundle,
     };
     let mut diagnostic = Diagnostic::new(
-        Family::Bundle,
+        family,
         config.redact(&error.code),
         config.redact(&error.message),
-    );
+    )
+    .with_hint(HINT);
     diagnostic.file = error.file.map(|file| config.redact(&file).into());
     diagnostic.line = error.line;
     diagnostic.column = error.column;
-    diagnostic
+    checked_response(config, diagnostic).unwrap_or_else(|error| error)
 }
 
-fn network_error(_: ureq::Error) -> Diagnostic {
-    // Transport errors may contain request details. Never log the request or URL.
-    Diagnostic::new(
-        Family::Network,
-        "upload-failed",
-        "Could not complete the Studio upload.",
-    )
-    .with_hint("Check the API URL and connection, then retry with the same idempotency key.")
-}
-
-fn upload_agent(url: &str) -> Agent {
-    // An authenticated POST must never be forwarded to a redirect target.
+fn api_agent(url: &str) -> Agent {
+    // An authenticated request must never be forwarded to a redirect target.
     let builder = Agent::config_builder()
         .max_redirects(0)
         .http_status_as_error(false)
@@ -159,70 +238,14 @@ fn upload_agent(url: &str) -> Agent {
     builder.https_only(true).tls_config(tls).build().into()
 }
 
-pub(crate) fn upload(
-    config: &RemoteConfig,
-    tenant: Option<&str>,
-    idempotency_key: &str,
-    package: &ThemePackage,
-) -> Result<(&'static str, Upload), Diagnostic> {
-    let scope = match tenant {
-        Some(id) => format!("tenants/{id}"),
-        None => "system".to_owned(),
-    };
-    let url = format!(
-        "{}/api/extensions/{scope}/themes/releases",
-        config.api_url()
-    );
-    let payload = package.upload_json()?;
-    let agent = upload_agent(&url);
-    let mut response = agent
-        .post(url)
-        .header("Authorization", config.authorization()?)
-        .header("Content-Type", "application/json")
-        .header("Idempotency-Key", idempotency_key)
-        .send(&payload)
-        .map_err(network_error)?;
-
-    let status = response.status().as_u16();
-    let mut read_body = || {
-        response
-            .body_mut()
-            .with_config()
-            .limit(1024 * 1024)
-            .read_to_vec()
-    };
-    match status {
-        200 | 201 => {
-            let result = verified_upload(config, package, &read_body().map_err(network_error)?)?;
-            Ok((if status == 201 { "created" } else { "replayed" }, result))
-        }
-        401 | 403 => Err(Diagnostic::new(
-            Family::Auth,
-            "upload-denied",
-            format!("Studio denied the theme upload (HTTP {status})."),
-        ).with_hint("Check the API token, publishing permissions and plan.")),
-        409 => Err(Diagnostic::new(
-            Family::Network,
-            "upload-conflict",
-            "The theme version or idempotency key is already bound to another upload.",
-        ).with_hint("Bump the version in theme.json for changed files, or use a new --idempotency-key for a different upload.")),
-        400 | 413 | 422 => Err(validation_error(config, status, &read_body().unwrap_or_default())),
-        _ => Err(Diagnostic::new(
-            Family::Network,
-            "upload-failed",
-            format!("Studio returned HTTP {status} during the theme upload."),
-        )),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use ureq::tls::RootCerts;
 
     #[test]
-    fn https_uploads_verify_certificates_with_explicit_roots() {
-        let agent = upload_agent("https://example.com");
+    fn https_requests_verify_certificates_with_explicit_roots() {
+        let agent = api_agent("https://example.com");
         let tls = agent.config().tls_config();
         assert!(agent.config().https_only());
         assert!(!tls.disable_verification());

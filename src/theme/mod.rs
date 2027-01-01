@@ -1,5 +1,6 @@
 pub mod dev;
 mod init;
+pub(crate) mod lifecycle;
 mod package;
 pub(crate) mod push;
 pub(crate) mod types;

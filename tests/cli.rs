@@ -1,3 +1,7 @@
+#[path = "common/http.rs"]
+mod http;
+
+use http::Mock;
 use std::path::PathBuf;
 use std::process::Command;
 use std::{env, fs};
@@ -14,9 +18,9 @@ const OFFLINE_THEMES: &[&[&str]] = &[
     &["theme", "schema"],
     &["theme", "dev"],
 ];
-const REMOTE_STUBS: &[&[&str]] = &[
+const REMOTE_THEMES: &[&[&str]] = &[
     &["theme", "versions"],
-    &["theme", "preview", "--release", "1"],
+    &["theme", "preview", "--release", "1", "--tenant", "42"],
     &["theme", "promote", "--release", "1"],
     &["theme", "rollback", "--release", "1"],
     &["theme", "deprecate", "--release", "1"],
@@ -24,7 +28,12 @@ const REMOTE_STUBS: &[&[&str]] = &[
 
 fn cli(args: &[&str]) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_webflare-studio"));
-    command.env_clear().args(args);
+    command.env_clear();
+    #[cfg(windows)]
+    if let Some(root) = env::var_os("SystemRoot") {
+        command.env("SystemRoot", root);
+    }
+    command.args(args);
     command
 }
 
@@ -101,7 +110,7 @@ fn help_and_version_are_available_without_configuration() {
     let theme_help = run(&mut cli(&["theme", "--help"]), 0);
     for args in OFFLINE_THEMES
         .iter()
-        .chain(REMOTE_STUBS)
+        .chain(REMOTE_THEMES)
         .chain([&["theme", "push"].as_slice()])
     {
         let name = args[1];
@@ -111,6 +120,17 @@ fn help_and_version_are_available_without_configuration() {
             0,
         );
         assert!(help.contains(&format!("Usage: webflare-studio theme {name}")));
+        if REMOTE_THEMES.contains(args) {
+            assert!(
+                help.contains("--tenant <ID>") && help.contains("--system"),
+                "{help}"
+            );
+        }
+        if name == "versions" {
+            for flag in ["--theme <KEY>", "--limit <LIMIT>", "--cursor <ID>"] {
+                assert!(help.contains(flag), "{help}");
+            }
+        }
         if args.len() > 2 {
             assert!(help.contains("--release <ID>"));
         }
@@ -194,6 +214,33 @@ fn usage_errors_are_readable_or_json_even_when_json_follows_the_error() {
     for (args, detail) in [
         (&["--unknown"][..], "--unknown"),
         (&["theme", "preview"], "--release"),
+        (&["theme", "preview", "--release", "1"], "--tenant"),
+        (
+            &["theme", "preview", "--release", "1", "--system"],
+            "--tenant",
+        ),
+        (&["theme", "versions", "--limit", "0"], "--limit"),
+        (&["theme", "versions", "--limit", "101"], "--limit"),
+        (&["theme", "versions", "--cursor", "0"], "--cursor"),
+        (
+            &["theme", "versions", "--tenant", "42", "--system"],
+            "--tenant",
+        ),
+        (&["theme", "promote", "--release", "0"], "--release"),
+        (&["theme", "rollback", "--release", "1/2"], "--release"),
+        (
+            &[
+                "theme",
+                "deprecate",
+                "--release",
+                "2",
+                "--tenant",
+                "42",
+                "--system",
+            ],
+            "--tenant",
+        ),
+        (&["theme", "push", "--promote", "--draft"], "--draft"),
         (&["theme", "preview", "--release="], "--release"),
         (&["theme", "promote"], "--release"),
         (&["theme", "rollback"], "--release"),
@@ -322,26 +369,23 @@ fn versions_accepts_a_theme_key() {
 }
 
 #[test]
-fn push_help_and_future_promotion() {
+fn push_help_includes_promotion() {
     let help = run(&mut cli(&["theme", "push", "--help"]), 0);
     for flag in [
         "--tenant <ID>",
         "--system",
         "--draft",
+        "--promote",
         "--dry-run",
         "--idempotency-key <KEY>",
     ] {
         assert!(help.contains(flag), "{help}");
     }
-    let error = response(&mut cli(&["theme", "push", "--promote", "--json"]), 6);
-    assert_eq!(error["code"], "not-implemented");
-    assert!(error["message"].as_str().unwrap().contains("--promote"));
-    assert!(error["message"].as_str().unwrap().contains("K8"));
 }
 
 #[test]
-fn remote_stubs_require_valid_configuration() {
-    for &args in REMOTE_STUBS {
+fn remote_commands_require_valid_configuration() {
+    for &args in REMOTE_THEMES {
         for url in [None, Some("ftp://example.com")] {
             let mut command = cli(args);
             if let Some(url) = url {
@@ -364,23 +408,18 @@ fn remote_stubs_require_valid_configuration() {
     }
 }
 
-#[test]
-fn valid_credentials_reach_every_remote_stub_without_exposing_the_token() {
-    for &args in REMOTE_STUBS {
-        let error = response(
-            cli(args)
-                .arg("--json")
-                .env("WEBFLARE_API_URL", URL)
-                .env("WEBFLARE_API_TOKEN", TOKEN),
-            6,
-        );
-        assert_eq!(error["code"], "not-implemented");
-        let human = run(
-            cli(&["--api-url", URL]).args(args).args(["--token", TOKEN]),
-            6,
-        );
-        assert!(human.contains("not implemented"));
-    }
+// A successful request proves both settings were resolved. Keep positive
+// configuration tests on the same loopback mock used by the lifecycle tests.
+fn assert_versions(mock: &Mock, command: &mut Command) {
+    let page = json!({"releases": [], "nextCursor": null});
+    let (output, request) = mock.exchange(command.arg("--system"), 0, 200, page.clone());
+    assert_eq!(
+        request.line,
+        "GET /api/extensions/system/themes/releases HTTP/1.1"
+    );
+    assert!(request.body.is_empty());
+    assert!(!request.headers.contains_key("idempotency-key"));
+    assert_eq!(http::response(&output, true), page);
 }
 
 struct TestDir(PathBuf);
@@ -401,6 +440,7 @@ impl Drop for TestDir {
 
 #[test]
 fn configuration_precedence_is_per_field() {
+    let mock = Mock::new();
     let dir = TestDir::new("precedence");
     let path = dir.0.join("config.json");
     let versions = || {
@@ -408,25 +448,23 @@ fn configuration_precedence_is_per_field() {
         command.env("WEBFLARE_CONFIG", &path);
         command
     };
-    fs::write(&path, json!({"api_url": URL, "token": TOKEN}).to_string()).unwrap();
-    assert_eq!(response(&mut versions(), 6)["code"], "not-implemented");
+    fs::write(
+        &path,
+        json!({"api_url": mock.url(), "token": TOKEN}).to_string(),
+    )
+    .unwrap();
+    assert_versions(&mock, &mut versions());
 
     // An explicitly invalid higher-priority setting cannot fall back to the file.
     let mut command = versions();
     command.env("WEBFLARE_API_URL", "invalid");
     assert_eq!(response(&mut command, 4)["family"], "config");
-    assert_eq!(
-        response(command.args(["--api-url", URL]), 6)["code"],
-        "not-implemented"
-    );
+    assert_versions(&mock, command.args(["--api-url", &mock.url()]));
 
     let mut command = versions();
     command.env("WEBFLARE_API_TOKEN", " ");
     assert_eq!(response(&mut command, 4)["family"], "auth");
-    assert_eq!(
-        response(command.args(["--token", TOKEN]), 6)["code"],
-        "not-implemented"
-    );
+    assert_versions(&mock, command.args(["--token", TOKEN]));
     assert_eq!(
         response(
             versions().env("WEBFLARE_API_TOKEN", TOKEN).arg("--token="),
@@ -435,15 +473,13 @@ fn configuration_precedence_is_per_field() {
         "auth"
     );
 
-    fs::write(&path, json!({"apiUrl": URL}).to_string()).unwrap();
-    assert_eq!(
-        response(versions().env("WEBFLARE_API_TOKEN", TOKEN), 6)["code"],
-        "not-implemented"
-    );
+    fs::write(&path, json!({"apiUrl": mock.url()}).to_string()).unwrap();
+    assert_versions(&mock, versions().env("WEBFLARE_API_TOKEN", TOKEN));
 }
 
 #[test]
 fn config_file_errors_include_locations_without_file_contents() {
+    let mock = Mock::new();
     let dir = TestDir::new("invalid");
     let path = dir.0.join("config.json");
     let mut command = cli(&["--json", "theme", "versions"]);
@@ -454,7 +490,7 @@ fn config_file_errors_include_locations_without_file_contents() {
 
     for contents in [
         json!([URL, TOKEN]).to_string(),
-        json!({"api_url": URL, "apiUrl": URL}).to_string(),
+        json!({"api_url": mock.url(), "apiUrl": mock.url()}).to_string(),
         format!(r#"{{"token":"{TOKEN}","token":"{TOKEN}"}}"#),
     ] {
         fs::write(&path, contents).unwrap();
@@ -474,10 +510,10 @@ fn config_file_errors_include_locations_without_file_contents() {
 
     // Fully supplied settings never need to open a lower-priority config file.
     command
-        .env("WEBFLARE_API_URL", URL)
+        .env("WEBFLARE_API_URL", mock.url())
         .arg("--token")
         .arg(TOKEN);
-    assert_eq!(response(&mut command, 6)["code"], "not-implemented");
+    assert_versions(&mock, &mut command);
 }
 
 #[test]
@@ -493,14 +529,15 @@ fn a_directory_is_not_a_config_file() {
 
 #[test]
 fn buffered_config_parsing_preserves_line_numbers_across_reads() {
+    let mock = Mock::new();
     let dir = TestDir::new("buffered");
     let path = dir.0.join("config.json");
     let mut command = cli(&["theme", "versions", "--json"]);
     command.env("WEBFLARE_CONFIG", &path);
     let padding = "\n".repeat(16 * 1024);
-    let valid = json!({"api_url": URL, "token": TOKEN});
+    let valid = json!({"api_url": mock.url(), "token": TOKEN});
     fs::write(&path, format!("{padding}{valid}")).unwrap();
-    assert_eq!(response(&mut command, 6)["code"], "not-implemented");
+    assert_versions(&mock, &mut command);
 
     fs::write(&path, format!(r#"{padding}{{"token":null}}"#)).unwrap();
     let error = response(&mut command, 4);
@@ -510,6 +547,7 @@ fn buffered_config_parsing_preserves_line_numbers_across_reads() {
 
 #[test]
 fn config_fields_may_be_omitted_but_must_be_strings_when_present() {
+    let mock = Mock::new();
     let dir = TestDir::new("fields");
     let path = dir.0.join("config.json");
     let mut command = cli(&["theme", "versions", "--json"]);
@@ -525,14 +563,12 @@ fn config_fields_may_be_omitted_but_must_be_strings_when_present() {
         assert_eq!(response(&mut command, 4)["code"], "invalid-config");
     }
     fs::write(&path, json!({"token": TOKEN}).to_string()).unwrap();
-    assert_eq!(
-        response(command.env("WEBFLARE_API_URL", URL), 6)["code"],
-        "not-implemented"
-    );
+    assert_versions(&mock, command.env("WEBFLARE_API_URL", mock.url()));
 }
 
 #[test]
 fn default_config_is_used_only_when_present() {
+    let mock = Mock::new();
     let dir = TestDir::new("default");
     let mut command = cli(&["theme", "versions", "--json"]);
     command
@@ -549,8 +585,8 @@ fn default_config_is_used_only_when_present() {
     fs::create_dir_all(&folder).unwrap();
     fs::write(
         folder.join("config.json"),
-        json!({"api_url": URL, "token": TOKEN}).to_string(),
+        json!({"api_url": mock.url(), "token": TOKEN}).to_string(),
     )
     .unwrap();
-    assert_eq!(response(&mut command, 6)["code"], "not-implemented");
+    assert_versions(&mock, &mut command);
 }

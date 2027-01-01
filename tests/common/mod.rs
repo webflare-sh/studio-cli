@@ -63,7 +63,13 @@ impl Drop for Theme {
 
 pub fn cli(subcommand: &str) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_webflare-studio"));
-    command.env_clear().args(["theme", subcommand]);
+    command.env_clear();
+    // Winsock requires SystemRoot to load mswsock.dll on Windows.
+    #[cfg(windows)]
+    if let Some(root) = env::var_os("SystemRoot") {
+        command.env("SystemRoot", root);
+    }
+    command.args(["theme", subcommand]);
     command
 }
 
