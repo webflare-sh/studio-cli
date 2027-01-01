@@ -41,5 +41,5 @@ pub(crate) fn run(json: bool) -> Result<(), Diagnostic> {
         renderer_version: artifact::RENDERER_VERSION,
         conformance_digest: artifact::CONFORMANCE_DIGEST,
     };
-    diagnostics::success(info, json)
+    diagnostics::success("data", info, json)
 }

@@ -44,6 +44,16 @@ pub enum BundleData {
     Bytes(Vec<u8>),
 }
 
+pub(crate) struct BundleLimits {
+    pub files: usize,
+    pub bytes: u64,
+    pub manifest_bytes: u64,
+    pub liquid_bytes: u64,
+    pub css_bytes: u64,
+    pub raster_bytes: u64,
+    pub font_bytes: u64,
+}
+
 /// One verified Webflare script in an isolated QuickJS context.
 pub struct Renderer {
     engine: Engine,
@@ -108,6 +118,44 @@ impl Renderer {
         self.call("runConformance", |_, run| run.call((inputs,)))
     }
 
+    pub(crate) fn bundle_limits(&self) -> Result<BundleLimits, CliError> {
+        self.engine.execute(|ctx| {
+            let api: Object = ctx.globals().get("Webflare")?;
+            let limits: Object = api.get("themeLimits")?;
+            let bundle: Object = limits.get("bundle")?;
+            Ok(BundleLimits {
+                files: bundle.get("files")?,
+                bytes: bundle.get("bytes")?,
+                manifest_bytes: bundle.get("manifestBytes")?,
+                liquid_bytes: bundle.get("liquidBytes")?,
+                css_bytes: bundle.get("cssBytes")?,
+                raster_bytes: bundle.get("rasterBytes")?,
+                font_bytes: bundle.get("fontBytes")?,
+            })
+        })
+    }
+
+    /// Validate original manifest text, including duplicate JSON keys.
+    pub fn parse_theme_manifest(&self, json: &str) -> Result<Json, CliError> {
+        serde_json::from_str(&self.parse_theme_manifest_raw(json)?).map_err(json_error)
+    }
+
+    // Keep validated manifests in QuickJS's JSON representation for compatibility
+    // checks. Rounding a range bound or step in Rust can change the accepted values.
+    pub(crate) fn parse_theme_manifest_raw(&self, json: &str) -> Result<String, CliError> {
+        self.call_raw("parseThemeManifest", |_, parse| parse.call((json,)))
+    }
+
+    pub(crate) fn validated_bundle_manifest(
+        &self,
+        entries: &[BundleEntry],
+    ) -> Result<String, CliError> {
+        self.call_raw("validateThemeBundle", |ctx, validate| {
+            let report: Object = validate.call((bundle_files(ctx, entries)?,))?;
+            report.get("manifest")
+        })
+    }
+
     /// Keep the original entry order, duplicate paths, source text and binary bytes.
     pub fn validate_theme_bundle(
         &self,
@@ -115,22 +163,19 @@ impl Renderer {
         previous: Option<&Json>,
     ) -> Result<Json, CliError> {
         let previous = previous
-            .map(serde_json::to_vec)
+            .map(serde_json::to_string)
             .transpose()
             .map_err(json_error)?;
+        self.validate_with_previous(entries, previous.as_deref())
+    }
+
+    pub(crate) fn validate_with_previous<T: DeserializeOwned>(
+        &self,
+        entries: &[BundleEntry],
+        previous: Option<&str>,
+    ) -> Result<T, CliError> {
         self.call("validateThemeBundle", |ctx, validate| {
-            let files = Array::new(ctx.clone())?;
-            for (index, entry) in entries.iter().enumerate() {
-                let pair = Array::new(ctx.clone())?;
-                pair.set(0, entry.path.as_str())?;
-                match &entry.data {
-                    BundleData::Text(text) => pair.set(1, text.as_str())?,
-                    BundleData::Bytes(bytes) => {
-                        pair.set(1, TypedArray::<u8>::new_copy(ctx.clone(), bytes)?)?
-                    }
-                }
-                files.set(index, pair)?;
-            }
+            let files = bundle_files(ctx, entries)?;
             let options = Object::new(ctx.clone())?;
             if let Some(previous) = previous {
                 options.set("previous", ctx.json_parse(previous)?)?;
@@ -144,15 +189,39 @@ impl Renderer {
         method: &str,
         invoke: impl for<'js> FnOnce(&Ctx<'js>, Function<'js>) -> rquickjs::Result<Value<'js>>,
     ) -> Result<T, CliError> {
-        let json = self.engine.execute(|ctx| {
+        let json = self.call_raw(method, invoke)?;
+        serde_json::from_str(&json).map_err(json_error)
+    }
+
+    fn call_raw(
+        &self,
+        method: &str,
+        invoke: impl for<'js> FnOnce(&Ctx<'js>, Function<'js>) -> rquickjs::Result<Value<'js>>,
+    ) -> Result<String, CliError> {
+        self.engine.execute(|ctx| {
             let api: Object = ctx.globals().get("Webflare")?;
             let result = invoke(ctx, api.get(method)?)?;
             ctx.json_stringify(result)?
                 .ok_or_else(|| rquickjs::Error::new_from_js("undefined", "JSON"))?
                 .to_string()
-        })?;
-        serde_json::from_str(&json).map_err(json_error)
+        })
     }
+}
+
+fn bundle_files<'js>(ctx: &Ctx<'js>, entries: &[BundleEntry]) -> rquickjs::Result<Array<'js>> {
+    let files = Array::new(ctx.clone())?;
+    for (index, entry) in entries.iter().enumerate() {
+        let pair = Array::new(ctx.clone())?;
+        pair.set(0, entry.path.as_str())?;
+        match &entry.data {
+            BundleData::Text(text) => pair.set(1, text.as_str())?,
+            BundleData::Bytes(bytes) => {
+                pair.set(1, TypedArray::<u8>::new_copy(ctx.clone(), bytes)?)?
+            }
+        }
+        files.set(index, pair)?;
+    }
+    Ok(files)
 }
 
 fn json_error(error: serde_json::Error) -> CliError {

@@ -10,6 +10,7 @@ const TOKEN: &str = "redaction-test-value";
 const OFFLINE_THEMES: &[&[&str]] = &[
     &["theme", "init"],
     &["theme", "validate"],
+    &["theme", "schema"],
     &["theme", "dev"],
 ];
 const REMOTE: &[&[&str]] = &[
@@ -197,7 +198,15 @@ fn usage_errors_are_readable_or_json_even_when_json_follows_the_error() {
         "cli"
     );
     // After the option terminator --json is a literal path.
-    assert!(run(&mut cli(&["theme", "validate", "--", "--json"]), 6).starts_with("error:"));
+    let dir = TestDir::new("literal-flag");
+    let error = run(
+        cli(&["theme", "validate", "--", "--json"]).current_dir(&dir.0),
+        3,
+    );
+    assert!(
+        error.starts_with("error:") && error.contains("--json"),
+        "{error}"
+    );
 }
 
 #[test]
@@ -237,15 +246,21 @@ fn url_credentials_and_query_parameters_are_absent_from_usage_errors() {
 
 #[test]
 fn offline_commands_ignore_remote_settings() {
-    for args in OFFLINE_THEMES {
-        assert!(run(&mut cli(args), 6).contains("not implemented"));
-        let error = response(cli(args).arg("--json"), 6);
+    let dir = TestDir::new("offline");
+    for args in [["theme", "init"], ["theme", "dev"]] {
+        assert!(run(&mut cli(&args), 6).contains("not implemented"));
+        let error = response(cli(&args).arg("--json"), 6);
         assert_eq!(error["code"], "not-implemented");
     }
     for args in OFFLINE_THEMES.iter().chain([&["info"].as_slice()]) {
-        let status = if args[0] == "info" { 0 } else { 6 };
-        response(
+        let status = match *args {
+            ["info"] | ["theme", "schema"] => 0,
+            ["theme", "validate"] => 3,
+            _ => 6,
+        };
+        run(
             cli(args)
+                .current_dir(&dir.0)
                 .arg("--json")
                 .env("WEBFLARE_CONFIG", "missing-config.json")
                 .env("WEBFLARE_API_URL", "invalid")
@@ -270,7 +285,6 @@ fn planned_theme_options_parse() {
             "--no-input",
             "--force",
         ][..],
-        &["theme", "validate", ".", "--previous", "before"],
         &["theme", "dev", ".", "--port", "8080", "--host", "localhost"],
     ] {
         assert_eq!(

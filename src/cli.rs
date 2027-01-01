@@ -67,13 +67,17 @@ pub(crate) enum ThemeCommand {
         #[arg(long)]
         force: bool,
     },
-    /// Validate a local theme
+    /// Validate a local theme offline
     Validate {
-        path: Option<PathBuf>,
-        /// Compare with a previous version
+        /// Theme directory
+        #[arg(default_value = ".")]
+        path: PathBuf,
+        /// Check compatibility with a previous theme.json or theme directory
         #[arg(long, value_name = "PATH")]
         previous: Option<PathBuf>,
     },
+    /// Print the verified JSON Schema for theme.json
+    Schema,
     /// Start a local theme preview
     Dev {
         path: Option<PathBuf>,
