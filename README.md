@@ -1,11 +1,8 @@
 # Webflare Studio CLI
 
 `webflare-studio` is a standalone Rust CLI for Webflare Studio Liquid themes.
-This release supports help, version reporting, `info`, `theme init`,
-`theme validate`, `theme schema`, `theme dev`, `theme types` and draft uploads
-with `theme push`.
-The remaining theme commands check arguments and any required configuration,
-then return `not-implemented` (exit 6).
+Develop and validate themes offline, then upload drafts, preview them on a
+staging tenant and manage published releases in Studio.
 
 [Build your first theme](docs/onboarding.md) with the offline preview scenarios.
 
@@ -50,9 +47,16 @@ Global options can appear before or after a subcommand.
 | `theme schema` | Offline | Prints the JSON Schema for `theme.json` |
 | `theme types` | Offline | `[PATH]` `[--out <FILE>]` |
 | `theme dev` | Offline | `[PATH]` `[--scenario <ID>]` `[--host <HOST>]` `[--port <PORT>]` `[--locale <LOCALE>]` `[--preset <KEY>]` `[--mode <MODE>]` or `--list-scenarios` |
-| `theme push` | Remote, offline with `--dry-run` | `[PATH]` `[--tenant <ID>]` `[--system]` `[--draft]` `[--dry-run]` `[--idempotency-key <KEY>]` |
-| `theme versions` | Remote | `--theme <KEY>` |
-| `theme preview`, `theme promote`, `theme rollback`, `theme deprecate` | Remote | `--release <ID>` (required) |
+| `theme push` | Remote, offline with `--dry-run` | `[PATH]` `[--tenant <ID> \| --system]` `[--draft \| --promote]` `[--dry-run]` `[--idempotency-key <KEY>]` |
+| `theme versions` | Remote | `[--tenant <ID> \| --system]` `[--theme <KEY>]` `[--limit <1..=100>]` `[--cursor <ID>]` |
+| `theme preview` | Remote | `--release <ID>` `--tenant <ID>` `[--system]` |
+| `theme promote`, `theme rollback`, `theme deprecate` | Remote | `--release <ID>` `[--tenant <ID> \| --system]` |
+
+All release commands support `--json`. Tenant IDs must be positive 64-bit
+unsigned integers. Pass `--tenant <ID>` or set `WEBFLARE_TENANT_ID` for
+tenant releases. The flag takes precedence. System
+publishers use `--system`, which ignores the tenant environment variable.
+Only `preview` accepts both flags and always requires an explicit target tenant.
 
 ## Initialize a theme
 
@@ -238,7 +242,7 @@ manifest's directory and atomically replaces the file. By default declarations
 go to stdout. With `--json`, the `data` field contains the declarations even
 when `--out` also writes a file.
 
-## Upload a draft release
+## Upload a release
 
 `theme push` validates the whole theme locally before reading credentials or
 uploading files. Run it from the theme directory or supply a directory path.
@@ -248,15 +252,15 @@ webflare-studio theme push ./garden --dry-run --json
 webflare-studio theme push ./garden --tenant 42 --draft
 webflare-studio theme push ./garden --tenant 42 --idempotency-key garden-1.0.0-build-7
 webflare-studio theme push ./garden --system
+webflare-studio theme push ./garden --tenant 42 --promote
 ```
 
 - `--dry-run` prints the package digest and sorted file inventory offline.
   It requires neither credentials nor a tenant ID.
-- For a tenant upload, pass `--tenant <ID>` or set `WEBFLARE_TENANT_ID`.
-  System publishers use `--system`, which ignores the tenant environment
-  variable and cannot be combined with `--tenant`.
+  Even with `--promote`, a dry run makes no requests.
 - Uploads create immutable drafts by default. `--draft` makes this explicit.
-  Promotion via `--promote` is deferred to K8 and returns exit 6 without uploading.
+  Use `--promote` to promote the returned release after a new upload or an
+  idempotent replay. The two flags are mutually exclusive.
 - The default idempotency key combines the theme key, version and part of
   the package digest. To override it, supply a nonempty `--idempotency-key`
   without surrounding whitespace or control characters. Reuse the same key
@@ -266,11 +270,77 @@ On success the CLI reports whether Studio created or replayed the release,
 along with its ID, key, version, package digest and fallback blocks. A response
 with a different key, version or supplied digest fails with exit 5.
 
+If Studio rejects promotion after storing the draft, the error includes the
+release ID and a scoped `theme promote` command. If the connection drops or
+the CLI cannot verify the promotion response against the uploaded package,
+promotion status is unconfirmed. Run the scoped `theme versions` command in
+the hint to inspect the release before retrying. If you need to change files,
+bump the version and upload a new draft.
+
+## Manage Studio releases
+
+### Find a release ID
+
+```sh
+webflare-studio theme versions --tenant 42 --theme garden --limit 10 --json
+webflare-studio theme versions --tenant 42 --theme garden --limit 10 --cursor 73
+webflare-studio theme versions --system
+```
+
+Each call lists one page. Omit `--theme` to include all keys in the selected
+scope. Set `--limit` to a number from 1 to 100. To continue, pass the returned
+`data.nextCursor` as `--cursor` with the same filters. A null cursor marks
+the last page. Use a positive integer ID from `data.releases` for `--release`.
+
+### Preview a draft
+
+```sh
+webflare-studio theme preview --tenant 42 --release 73
+webflare-studio theme preview --system --tenant 42 --release 86 --json
+```
+
+Both commands target staging tenant 42. The second selects a system draft.
+Open the returned URL (`data.url` in JSON) within **60 seconds**. Its
+**single-use** code exchanges for a **15-minute preview session**. Keep the
+URL private and request a new one if the code expires or has been used.
+The CLI prints the grant without opening it.
+
+### Publish, roll back and deprecate
+
+```sh
+webflare-studio theme promote --release 73 --tenant 42
+webflare-studio theme rollback --release 21 --tenant 42
+webflare-studio theme deprecate --release 73 --tenant 42
+webflare-studio theme promote --release 86 --system --json
+```
+
+`promote` makes a draft active. `rollback` can select **any published,
+non-deprecated release** by ID. `deprecate` marks a release as deprecated.
+Use `--system` in place of `--tenant` for any of these actions. JSON results
+include `data.release` and `data.activeVersion` (a version string or null).
+With `push --promote` the same fields describe the promotion result, while
+`data.status` records whether the upload was `created` or `replayed`.
+
+### Resolve a release error
+
+| HTTP status | What to check |
+| --- | --- |
+| 401 | Check `WEBFLARE_API_TOKEN` or the publisher secret. |
+| 403 | Custom tenant themes require Growth or Enterprise. Check publisher authorization for system releases. |
+| 404 | Verify the release ID and scope. For previews, check the draft and staging host, then request a fresh grant. |
+| 409 | Check for an invalid transition or deprecated target. For uploads, check the version and idempotency key. |
+| 422 | Read the validation code and location. For `manifest/incompatible-settings`, run `theme validate --previous <PATH>` against the previous manifest. |
+| 503 or connection failure | Check connectivity and release state before retrying. |
+
+Only `versions` automatically retries transient connection errors or HTTP 503,
+up to twice. The CLI never automatically retries an upload, preview or transition.
+
 ## Remote configuration
 
 Offline commands skip API environment variables and configuration files.
 Remote commands require an HTTPS base URL and a nonempty token without
-whitespace. Uploads use the system trust store and do not follow redirects.
+whitespace. All requests use bearer authentication, verify HTTPS certificates
+against the system trust store and refuse redirects.
 For local development, HTTP is allowed only on `localhost`, `127.0.0.1` or
 `[::1]`. Each setting uses the first supplied value in this order.
 
@@ -388,7 +458,7 @@ Errors can also include `hint`, `file`, `line`, and `column` when available.
 | 3 | Validation failed | `manifest`, `bundle`, `liquid`, `render`, `css`, `settings` |
 | 4 | Invalid configuration or credentials | `config`, `auth` |
 | 5 | Remote or network failure | `network` |
-| 6 | Command not yet implemented | `cli` |
+| 6 | Reserved for unimplemented commands | `cli` |
 
 ## License
 

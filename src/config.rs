@@ -60,6 +60,28 @@ impl RemoteConfig {
         value.replace(&self.token.0, "[REDACTED]")
     }
 
+    pub fn contains_token(&self, value: &str) -> bool {
+        value.contains(&self.token.0)
+    }
+
+    pub fn valid_preview_url(&self, url: &str) -> bool {
+        // Never print a grant that embeds the API credential, even in an encoded query.
+        if !valid_http_url(url) || self.contains_token(url) {
+            return false;
+        }
+        let Some((prefix, rest)) = url.split_once('%') else {
+            return true;
+        };
+        let mut decoded = prefix.as_bytes().to_vec();
+        for escape in rest.split('%') {
+            // valid_http_url already checked that each escape starts with two hex digits.
+            let (hex, tail) = escape.split_at(2);
+            decoded.push(u8::from_str_radix(hex, 16).unwrap());
+            decoded.extend_from_slice(tail.as_bytes());
+        }
+        !self.contains_token(&String::from_utf8_lossy(&decoded))
+    }
+
     pub fn resolve(api_url: Option<String>, token: Option<Token>) -> Result<Self, Diagnostic> {
         let api_url = api_url.or_else(|| env_value("WEBFLARE_API_URL"));
         let token = token.or_else(|| env_value("WEBFLARE_API_TOKEN").map(Token));
@@ -226,17 +248,21 @@ fn default_path() -> Option<PathBuf> {
 
 // Check the authority without resolving DNS or sending credentials.
 fn valid_api_url(url: &str) -> bool {
+    !url.contains('?') && valid_http_url(url)
+}
+
+fn valid_http_url(url: &str) -> bool {
     let Some((scheme, rest)) = url.split_once("://") else {
         return false;
     };
     if !(scheme.eq_ignore_ascii_case("https") || scheme.eq_ignore_ascii_case("http"))
-        || rest.contains(['?', '#', '\\', '"', '<', '>', '|', '^', '`', '{', '}'])
+        || rest.contains(['#', '\\', '"', '<', '>', '|', '^', '`', '{', '}'])
         || rest.chars().any(|c| c.is_whitespace() || c.is_control())
     {
         return false;
     }
 
-    let (authority, path) = rest.split_once('/').unwrap_or((rest, ""));
+    let (authority, path) = rest.split_once(['/', '?']).unwrap_or((rest, ""));
     for escape in path.split('%').skip(1) {
         let [first, second, ..] = escape.as_bytes() else {
             return false;

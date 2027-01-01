@@ -47,7 +47,7 @@ pub struct Diagnostic {
     pub code: String,
     pub message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub hint: Option<&'static str>,
+    pub hint: Option<Box<str>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub file: Option<Box<str>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -69,17 +69,9 @@ impl Diagnostic {
         }
     }
 
-    pub fn with_hint(mut self, hint: &'static str) -> Self {
-        self.hint = Some(hint);
+    pub fn with_hint(mut self, hint: impl Into<Box<str>>) -> Self {
+        self.hint = Some(hint.into());
         self
-    }
-
-    pub(crate) fn not_implemented() -> Self {
-        Self::new(
-            Family::Cli,
-            NOT_IMPLEMENTED,
-            "This theme command is not implemented yet.",
-        )
     }
 
     pub fn exit_code(&self) -> ExitCode {
@@ -103,9 +95,6 @@ impl Diagnostic {
         if json {
             let response = json!({"schemaVersion": SCHEMA_VERSION, "ok": false, "error": self});
             let _ = writeln!(stderr, "{response}");
-        } else if self.exit_code() == ExitCode::Validation {
-            let family = format!("{:?}", self.family).to_ascii_lowercase();
-            let _ = writeln!(stderr, "{self} [{family}/{}]", self.code);
         } else {
             let _ = writeln!(stderr, "{self}");
         }
@@ -134,7 +123,11 @@ impl fmt::Display for Diagnostic {
             }
         }
         write!(f, "error: {message}")?;
-        if let Some(hint) = self.hint {
+        if self.exit_code() == ExitCode::Validation {
+            let family = format!("{:?}", self.family).to_ascii_lowercase();
+            write!(f, " [{family}/{}]", self.code)?;
+        }
+        if let Some(hint) = &self.hint {
             write!(f, "\nhint: {hint}")?;
         }
         Ok(())
@@ -149,10 +142,14 @@ pub(crate) fn success(
     json: bool,
 ) -> Result<(), Diagnostic> {
     if json {
-        write_stdout(json!({"schemaVersion": SCHEMA_VERSION, "ok": true, (field): data}))
+        write_stdout(success_json(field, data))
     } else {
         write_stdout(data)
     }
+}
+
+pub(crate) fn success_json(field: &str, data: impl Serialize) -> serde_json::Value {
+    json!({"schemaVersion": SCHEMA_VERSION, "ok": true, (field): data})
 }
 
 pub(crate) fn write_stdout(data: impl fmt::Display) -> Result<(), Diagnostic> {
@@ -183,7 +180,10 @@ mod tests {
             let diagnostic = Diagnostic::new(family, "test", "test");
             assert_eq!(diagnostic.exit_code() as u8, expected, "{family:?}");
         }
-        assert_eq!(Diagnostic::not_implemented().exit_code() as u8, 6);
+        assert_eq!(
+            Diagnostic::new(Family::Cli, NOT_IMPLEMENTED, "test").exit_code() as u8,
+            6
+        );
     }
 
     #[test]
@@ -203,7 +203,7 @@ mod tests {
             diagnostic.column = Some(17);
             assert_eq!(
                 diagnostic.to_string(),
-                format!("header.liquid:1:17: error: {detail}")
+                format!("header.liquid:1:17: error: {detail} [liquid/unknown-filter]")
             );
             assert_eq!(json!(diagnostic)["message"], message);
         }

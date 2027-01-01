@@ -16,11 +16,9 @@ impl Command {
                 | ThemeCommand::Types { .. }
                 | ThemeCommand::Schema
                 | ThemeCommand::Dev(_) => CommandBoundary::Offline,
-                ThemeCommand::Push(args) if args.dry_run || args.promote => {
-                    CommandBoundary::Offline
-                }
+                ThemeCommand::Push(args) if args.dry_run => CommandBoundary::Offline,
                 ThemeCommand::Push(_)
-                | ThemeCommand::Versions { .. }
+                | ThemeCommand::Versions(_)
                 | ThemeCommand::Preview(_)
                 | ThemeCommand::Promote(_)
                 | ThemeCommand::Rollback(_)
@@ -46,11 +44,12 @@ mod tests {
             ("theme schema", Offline),
             ("theme types", Offline),
             ("theme push --dry-run", Offline),
-            ("theme push --promote", Offline),
+            ("theme push --promote --dry-run", Offline),
+            ("theme push --promote", Remote),
             ("theme dev", Offline),
             ("theme push", Remote),
             ("theme versions", Remote),
-            ("theme preview --release 1", Remote),
+            ("theme preview --release 1 --tenant 42", Remote),
             ("theme promote --release 1", Remote),
             ("theme rollback --release 1", Remote),
             ("theme deprecate --release 1", Remote),

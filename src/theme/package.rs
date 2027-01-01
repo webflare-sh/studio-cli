@@ -75,6 +75,10 @@ impl ThemePackage {
         })
     }
 
+    pub fn matches_release(&self, key: &str, version: &str, digest: Option<&str>) -> bool {
+        key == self.key && version == self.version && digest.is_none_or(|d| d == self.digest)
+    }
+
     pub fn idempotency_key(&self) -> String {
         format!(
             "webflare-theme-{}-{}-{}",

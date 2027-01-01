@@ -1,4 +1,5 @@
 use std::fmt;
+use std::num::NonZeroU64;
 use std::path::PathBuf;
 
 use clap::{Args, Parser, Subcommand};
@@ -89,22 +90,28 @@ pub(crate) enum ThemeCommand {
     Schema,
     /// Preview a theme offline with live reload
     Dev(crate::theme::dev::DevOptions),
-    /// Upload an immutable draft release or inspect its package offline
+    /// Upload an immutable release, optionally promoting it, or inspect its package offline
     Push(PushArgs),
-    /// List theme versions in Studio
-    Versions {
-        /// Filter by theme key
-        #[arg(long, value_name = "KEY")]
-        theme: Option<String>,
-    },
-    /// Preview a release in Studio
-    Preview(ReleaseArgs),
-    /// Promote a release
+    /// List one page of theme releases in Studio
+    Versions(VersionsArgs),
+    /// Get a single-use preview URL for a draft on a staging tenant
+    Preview(PreviewArgs),
+    /// Promote a draft release
     Promote(ReleaseArgs),
-    /// Roll back to a release
+    /// Roll back to any published, non-deprecated release
     Rollback(ReleaseArgs),
     /// Deprecate a release
     Deprecate(ReleaseArgs),
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct ScopeArgs {
+    /// Positive tenant ID (WEBFLARE_TENANT_ID)
+    #[arg(long, value_name = "ID", conflicts_with = "system")]
+    pub tenant: Option<NonZeroU64>,
+    /// Use system releases as a system publisher
+    #[arg(long)]
+    pub system: bool,
 }
 
 #[derive(Debug, Args)]
@@ -112,17 +119,13 @@ pub(crate) struct PushArgs {
     /// Theme directory
     #[arg(default_value = ".")]
     pub path: PathBuf,
-    /// Tenant to upload to (WEBFLARE_TENANT_ID)
-    #[arg(long, value_name = "ID", conflicts_with = "system")]
-    pub tenant: Option<String>,
-    /// Upload as a system publisher
-    #[arg(long)]
-    pub system: bool,
+    #[command(flatten)]
+    pub scope: ScopeArgs,
     /// Upload as an immutable draft (default)
     #[arg(long)]
     pub draft: bool,
-    /// Reserved for lifecycle promotion in K8
-    #[arg(long)]
+    /// Promote the release after a successful upload
+    #[arg(long, conflicts_with = "draft")]
     pub promote: bool,
     /// Override the deterministic upload key
     #[arg(long, value_name = "KEY", value_parser = parse_idempotency_key)]
@@ -142,10 +145,40 @@ fn parse_idempotency_key(value: &str) -> Result<String, &'static str> {
 }
 
 #[derive(Debug, Args)]
+pub(crate) struct VersionsArgs {
+    #[command(flatten)]
+    pub scope: ScopeArgs,
+    /// Filter by theme key
+    #[arg(long, value_name = "KEY")]
+    pub theme: Option<String>,
+    /// Maximum releases per page (1 to 100)
+    #[arg(long, value_parser = clap::value_parser!(u8).range(1..=100))]
+    pub limit: Option<u8>,
+    /// Continue from the previous page's nextCursor
+    #[arg(long, value_name = "ID")]
+    pub cursor: Option<NonZeroU64>,
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct PreviewArgs {
+    /// Studio draft release ID
+    #[arg(long, value_name = "ID")]
+    pub release: NonZeroU64,
+    /// Positive staging tenant ID, required even for a system release
+    #[arg(long, value_name = "ID")]
+    pub tenant: NonZeroU64,
+    /// Preview a system release on the target tenant
+    #[arg(long)]
+    pub system: bool,
+}
+
+#[derive(Debug, Args)]
 pub(crate) struct ReleaseArgs {
+    #[command(flatten)]
+    pub scope: ScopeArgs,
     /// Studio release ID
-    #[arg(long, value_name = "ID", value_parser = clap::builder::NonEmptyStringValueParser::new())]
-    release: String,
+    #[arg(long, value_name = "ID")]
+    pub release: NonZeroU64,
 }
 
 #[cfg(test)]

@@ -1,126 +1,26 @@
 mod common;
+#[path = "common/http.rs"]
+mod http;
 
-use std::collections::BTreeMap;
-use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
-use std::net::{TcpListener, TcpStream};
 use std::process::Command;
-use std::thread;
-use std::time::Duration;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use common::{TOKEN, Theme, cli, run, sources};
+use http::{Mock, response};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 const DIGEST: &str = "0d2b1fd797d4d2e0cbefd0c3da6f437482380f0a8adc26cbcda2e2c7eb5ff4e6";
 
-fn response(text: &str, ok: bool) -> Value {
-    let mut envelope: Value = serde_json::from_str(text).unwrap();
-    assert_eq!(envelope["ok"], ok);
-    assert_eq!(envelope["schemaVersion"], 1);
-    envelope[if ok { "data" } else { "error" }].take()
-}
-
-struct Request {
-    line: String,
-    headers: BTreeMap<String, String>,
-    body: Vec<u8>,
-}
-
-impl Request {
-    fn read(stream: &TcpStream) -> Self {
-        stream
-            .set_read_timeout(Some(Duration::from_secs(5)))
-            .unwrap();
-        let mut reader = BufReader::new(stream);
-        let mut lines = reader.by_ref().lines();
-        let line = lines.next().unwrap().unwrap();
-        let mut headers = BTreeMap::new();
-        for header in lines {
-            let header = header.unwrap();
-            if header.is_empty() {
-                break;
-            }
-            let (name, value) = header.split_once(':').unwrap();
-            assert!(
-                headers
-                    .insert(name.to_ascii_lowercase(), value.trim().to_owned())
-                    .is_none()
-            );
-        }
-        let mut body = vec![0; headers["content-length"].parse().unwrap()];
-        reader.read_exact(&mut body).unwrap();
-        Self {
-            line,
-            headers,
-            body,
-        }
-    }
-}
-
-struct Mock(TcpListener);
-
 impl Mock {
-    fn new() -> Self {
-        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-        listener.set_nonblocking(true).unwrap();
-        Self(listener)
-    }
-
-    fn url(&self) -> String {
-        format!("http://{}", self.0.local_addr().unwrap())
-    }
-
     fn push(&self, theme: &Theme) -> Command {
         let mut command = cli("push");
         command
             .arg(&theme.0)
             .env("WEBFLARE_API_URL", self.url())
-            .env("WEBFLARE_API_TOKEN", TOKEN)
+            .env("WEBFLARE_API_TOKEN", self.token)
             .env("WEBFLARE_TENANT_ID", "42");
         command
-    }
-
-    // Stop listening as soon as the subprocess exits, even when no connection
-    // is expected. A missing request or unexpected retry fails without hanging.
-    fn exchange(
-        &self,
-        command: &mut Command,
-        exit: i32,
-        status: u16,
-        body: Value,
-    ) -> (String, Request) {
-        let (output, request) = thread::scope(|scope| {
-            let child = scope.spawn(|| run(command, exit));
-            let mut request = None;
-            while !child.is_finished() {
-                match self.0.accept() {
-                    Ok((mut stream, _)) => {
-                        assert!(request.is_none(), "multiple requests");
-                        stream.set_nonblocking(false).unwrap();
-                        request = Some(Request::read(&stream));
-                        if status != 0 {
-                            let text = body.to_string();
-                            write!(stream, "HTTP/1.1 {status} Mock\r\n").unwrap();
-                            if status == 302 {
-                                write!(stream, "Location: {}/redirected\r\n", self.url()).unwrap();
-                            }
-                            write!(stream, "Content-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{text}", text.len()).unwrap();
-                        }
-                    }
-                    Err(error) if error.kind() == ErrorKind::WouldBlock => {
-                        thread::sleep(Duration::from_millis(5))
-                    }
-                    Err(error) => panic!("{error}"),
-                }
-            }
-            (child.join().unwrap(), request)
-        });
-        (output, request.expect("expected a local upload"))
-    }
-
-    fn assert_no_connections(&self) {
-        assert_eq!(self.0.accept().unwrap_err().kind(), ErrorKind::WouldBlock);
     }
 }
 
@@ -290,8 +190,10 @@ fn uploads_require_credentials_and_a_safe_tenant_unless_system() {
         let output = run(mock.push(&theme).env_remove(variable).arg("--json"), 4);
         assert_eq!(response(&output, false)["code"], code);
     }
-    run(mock.push(&theme).args(["--tenant", "../system"]), 4);
-    run(mock.push(&theme).arg("--promote"), 6);
+    run(mock.push(&theme).args(["--tenant", "../system"]), 2);
+    run(mock.push(&theme).args(["--tenant", "0"]), 2);
+    run(mock.push(&theme).env("WEBFLARE_TENANT_ID", "abc"), 4);
+    run(mock.push(&theme).args(["--draft", "--promote"]), 2);
     mock.assert_no_connections();
 }
 
@@ -356,6 +258,37 @@ fn successful_uploads_redact_echoed_bearer_tokens() {
 }
 
 #[test]
+fn numeric_token_in_upload_id_is_never_printed_or_promoted() {
+    let theme = Theme::fixture("fallback");
+    let mock = Mock::with_token("987654321");
+    let mut body = release();
+    body["release"]["id"] = json!(987654321);
+    for mode in ["--draft", "--promote"] {
+        let mut command = mock.push(&theme);
+        let (human, _) = mock.exchange(command.arg(mode), 5, 201, body.clone());
+        assert!(human.contains("Invalid Studio release response."));
+        let (output, _) = mock.exchange(command.arg("--json"), 5, 201, body.clone());
+        let error = response(&output, false);
+        assert_eq!(error["family"], "network");
+        assert_eq!(error["code"], "invalid-response");
+    }
+}
+
+#[test]
+fn assembled_upload_report_cannot_echo_a_token_in_the_digest() {
+    let theme = Theme::fixture("fallback");
+    let mock = Mock::with_token("797");
+    assert!(DIGEST.contains(mock.token));
+    let mut body = release();
+    body["digest"] = json!(DIGEST);
+    let mut command = mock.push(&theme);
+    let (human, _) = mock.exchange(&mut command, 5, 201, body.clone());
+    assert!(human.contains("Invalid Studio release response."));
+    let (output, _) = mock.exchange(command.arg("--json"), 5, 201, body);
+    assert_eq!(response(&output, false)["code"], "invalid-response");
+}
+
+#[test]
 fn upload_does_not_follow_a_redirect_even_on_the_same_origin() {
     let theme = Theme::fixture("fallback");
     let mock = Mock::new();
@@ -403,6 +336,10 @@ fn remote_errors_have_stable_exit_codes_and_redact_echoed_tokens() {
             assert_eq!(error["line"], 2);
             assert_eq!(error["column"], 4);
         }
+    }
+    for status in [400, 413, 422] {
+        let (output, _) = mock.exchange(mock.push(&theme).arg("--json"), 3, status, json!({}));
+        assert_eq!(response(&output, false)["code"], "upload-validation");
     }
     let (output, _) = mock.exchange(&mut mock.push(&theme), 4, 403, json!({"message": TOKEN}));
     assert!(output.contains("403"));
