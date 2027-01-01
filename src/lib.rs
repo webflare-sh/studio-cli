@@ -1,3 +1,4 @@
+mod api;
 mod boundary;
 mod cli;
 mod commands;
@@ -74,7 +75,7 @@ fn usage_error(error: clap::Error, args: &[OsString]) -> Diagnostic {
 fn dispatch(cli: Cli) -> Result<(), Diagnostic> {
     let config = match cli.command.boundary() {
         CommandBoundary::Offline => None,
-        CommandBoundary::Remote => Some(RemoteConfig::resolve(cli.api_url, cli.token)?),
+        CommandBoundary::Remote => Some(|| RemoteConfig::resolve(cli.api_url, cli.token)),
     };
 
     match cli.command {

@@ -42,6 +42,24 @@ impl fmt::Debug for RemoteConfig {
 }
 
 impl RemoteConfig {
+    pub fn api_url(&self) -> &str {
+        self.api_url.trim_end_matches('/')
+    }
+
+    pub fn authorization(&self) -> Result<ureq::http::HeaderValue, Diagnostic> {
+        let mut header = ureq::http::HeaderValue::from_str(&format!("Bearer {}", self.token.0))
+            .map_err(|_| {
+                Diagnostic::new(Family::Auth, "invalid-token", "Invalid Studio API token.")
+            })?;
+        header.set_sensitive(true);
+        Ok(header)
+    }
+
+    // Redact after decoding JSON so escaped token characters cannot bypass it.
+    pub fn redact(&self, value: &str) -> String {
+        value.replace(&self.token.0, "[REDACTED]")
+    }
+
     pub fn resolve(api_url: Option<String>, token: Option<Token>) -> Result<Self, Diagnostic> {
         let api_url = api_url.or_else(|| env_value("WEBFLARE_API_URL"));
         let token = token.or_else(|| env_value("WEBFLARE_API_TOKEN").map(Token));
@@ -61,7 +79,10 @@ impl RemoteConfig {
                 "invalid-api-url",
                 "A valid Studio API URL is required.",
             )
-            .with_hint("Set --api-url or WEBFLARE_API_URL to an HTTP or HTTPS base URL."));
+            .with_hint(
+                "Set --api-url or WEBFLARE_API_URL to an HTTPS base URL. \
+                 HTTP is allowed only for localhost, 127.0.0.1 or [::1].",
+            ));
         }
         if !config.token.is_valid() {
             return Err(Diagnostic::new(
@@ -145,7 +166,7 @@ impl ConfigFile {
                 format!("Cannot read configuration: {error}"),
             )
             .with_hint("Check the configuration file path and permissions.");
-            diagnostic.file = Some(path.display().to_string());
+            diagnostic.file = Some(path.display().to_string().into());
             diagnostic
         };
         let invalid_config = || {
@@ -157,7 +178,7 @@ impl ConfigFile {
             .with_hint(
                 "Use a regular file containing a JSON object with api_url and token string fields.",
             );
-            diagnostic.file = Some(path.display().to_string());
+            diagnostic.file = Some(path.display().to_string().into());
             diagnostic
         };
         // Opening a FIFO can block, and Windows may refuse to open a directory.
@@ -203,7 +224,7 @@ fn default_path() -> Option<PathBuf> {
         .map(|dir| dir.join("webflare-studio/config.json"))
 }
 
-// Accept HTTP(S) base URLs with a DNS name or IP, optional port and path.
+// Check the authority without resolving DNS or sending credentials.
 fn valid_api_url(url: &str) -> bool {
     let Some((scheme, rest)) = url.split_once("://") else {
         return false;
@@ -234,6 +255,9 @@ fn valid_api_url(url: &str) -> bool {
         }
         _ => authority,
     };
+    if scheme.eq_ignore_ascii_case("http") {
+        return host.eq_ignore_ascii_case("localhost") || matches!(host, "127.0.0.1" | "[::1]");
+    }
     if let Some(ip) = host.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
         return ip.parse::<Ipv6Addr>().is_ok();
     }
@@ -264,6 +288,8 @@ mod tests {
             "http://127.0.0.1",
             "https://[::1]:443",
             "http://[::1]",
+            "http://[::1]:8080/studio",
+            "HTTP://LOCALHOST:5000",
             "HTTPS://example.org/",
         ] {
             assert!(valid_api_url(url), "{url}");
@@ -273,6 +299,12 @@ mod tests {
             "example.com",
             "ftp://example.com",
             "http://",
+            "http://example.com",
+            "http://localhost.example.com",
+            "http://localhost@example.com",
+            "http://127.0.0.1.example.com",
+            "http://192.168.0.1:8080",
+            "http://[::2]:8080",
             "https:///path",
             "https://:443",
             "http://bad host",

@@ -238,12 +238,12 @@ impl Engine {
         else {
             return Ok(unknown());
         };
-        let mut diagnostic = CliError::new(family, code, message);
+        let mut diagnostic = CliError::new(family, *code, message);
         // Manifest paths are arrays of JSON keys. Other classes store filenames.
         diagnostic.file = if family == Family::Manifest {
             Some("theme.json".into())
         } else {
-            error.get("path")?
+            error.get::<_, Option<String>>("path")?.map(Into::into)
         };
         diagnostic.line = error.get("line")?;
         diagnostic.column = error.get("column")?;

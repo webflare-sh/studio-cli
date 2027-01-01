@@ -2,8 +2,9 @@
 
 `webflare-studio` is a standalone Rust CLI for Webflare Studio Liquid themes.
 This release supports help, version reporting, `info`, `theme validate`,
-`theme schema` and `theme dev`. The remaining commands check arguments and any required
-configuration, then return `not-implemented` (exit 6).
+`theme schema`, `theme dev`, `theme types` and draft uploads with `theme push`.
+The remaining theme commands check arguments and any required configuration,
+then return `not-implemented` (exit 6).
 
 ## Build and install
 
@@ -44,8 +45,9 @@ Global options can appear before or after a subcommand.
 | `theme init` | Offline | `--dir <DIR>` `--name <NAME>` `--template <TEMPLATE>` `--no-input` `--force` |
 | `theme validate` | Offline | `[PATH]` `[--previous <PATH>]` `[--json]` |
 | `theme schema` | Offline | Prints the JSON Schema for `theme.json` |
+| `theme types` | Offline | `[PATH]` `[--out <FILE>]` |
 | `theme dev` | Offline | `[PATH]` `[--host <HOST>]` `[--port <PORT>]` `[--locale <LOCALE>]` `[--preset <KEY>]` `[--mode <MODE>]` |
-| `theme push` | Remote | `[PATH]` `--draft` `--promote` |
+| `theme push` | Remote, offline with `--dry-run` | `[PATH]` `[--tenant <ID>]` `[--system]` `[--draft]` `[--dry-run]` `[--idempotency-key <KEY>]` |
 | `theme versions` | Remote | `--theme <KEY>` |
 | `theme preview`, `theme promote`, `theme rollback`, `theme deprecate` | Remote | `--release <ID>` (required) |
 
@@ -145,18 +147,71 @@ prints the JSON Schema 2020-12 document directly to stdout, including with
 webflare-studio theme schema > ../theme-manifest-v1.json
 ```
 
+## Generate TypeScript declarations
+
+`theme types` reads and validates the manifest offline. Pass a theme directory
+or a manifest file, or run it in the directory containing `theme.json`.
+
+```sh
+webflare-studio theme types ./garden
+webflare-studio theme types ./garden/theme.json --out ./garden.d.ts
+webflare-studio theme types ./garden --json
+```
+
+The output includes `ThemeSettings`, `ThemePresetKey` and any referenced picture
+and link types. Grouped settings use flat IDs. Font fields use explicit options
+when supplied, otherwise they accept the renderer's built-in fonts and the
+families declared in the manifest.
+
+Keep generated `.d.ts` files **outside the validated theme directory**. Extra
+files fail bundle validation. `--out` requires a destination outside the
+manifest's directory and atomically replaces the file. By default declarations
+go to stdout. With `--json`, the `data` field contains the declarations even
+when `--out` also writes a file.
+
+## Upload a draft release
+
+`theme push` validates the whole theme locally before reading credentials or
+uploading files. Run it from the theme directory or supply a directory path.
+
+```sh
+webflare-studio theme push ./garden --dry-run --json
+webflare-studio theme push ./garden --tenant 42 --draft
+webflare-studio theme push ./garden --tenant 42 --idempotency-key garden-1.0.0-build-7
+webflare-studio theme push ./garden --system
+```
+
+- `--dry-run` prints the package digest and sorted file inventory offline.
+  It requires neither credentials nor a tenant ID.
+- For a tenant upload, pass `--tenant <ID>` or set `WEBFLARE_TENANT_ID`.
+  System publishers use `--system`, which ignores the tenant environment
+  variable and cannot be combined with `--tenant`.
+- Uploads create immutable drafts by default. `--draft` makes this explicit.
+  Promotion via `--promote` is deferred to K8 and returns exit 6 without uploading.
+- The default idempotency key combines the theme key, version and part of
+  the package digest. To override it, supply a nonempty `--idempotency-key`
+  without surrounding whitespace or control characters. Reuse the same key
+  when retrying the same upload. Bump the version for changed files.
+
+On success the CLI reports whether Studio created or replayed the release,
+along with its ID, key, version, package digest and fallback blocks. A response
+with a different key, version or supplied digest fails with exit 5.
+
 ## Remote configuration
 
 Offline commands skip API environment variables and configuration files.
-Remote commands require an HTTP or HTTPS base URL and a nonempty token
-without whitespace. Each setting uses the first supplied value in this order.
+Remote commands require an HTTPS base URL and a nonempty token without
+whitespace. Uploads use the system trust store and do not follow redirects.
+For local development, HTTP is allowed only on `localhost`, `127.0.0.1` or
+`[::1]`. Each setting uses the first supplied value in this order.
 
 1. Command-line options `--api-url <URL>` and `--token <TOKEN>`
 2. Environment variables `WEBFLARE_API_URL` and `WEBFLARE_API_TOKEN`
 3. A JSON file with optional `api_url` and `token` string fields
 
 Prefer `WEBFLARE_API_TOKEN` to keep credentials out of shell history. For
-example, a config file can contain only `{"api_url":"https://example.com/api"}`.
+example, a config file can contain only `{"api_url":"https://example.com"}`.
+Omit the trailing `/api` because the CLI appends `/api/extensions/...` to the base URL.
 
 Set `WEBFLARE_CONFIG` to select a file. Otherwise the CLI looks for
 `webflare-studio/config.json` under `$XDG_CONFIG_HOME` (default `~/.config`)

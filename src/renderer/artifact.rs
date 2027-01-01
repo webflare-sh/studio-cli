@@ -34,7 +34,7 @@ fn invalid(reason: impl fmt::Display) -> CliError {
     CliError::new(Family::Internal, "invalid-conformance", reason.to_string())
 }
 
-fn sha256(bytes: &[u8]) -> String {
+pub(crate) fn sha256(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
 

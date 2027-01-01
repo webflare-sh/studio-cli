@@ -76,20 +76,21 @@ pub(crate) enum ThemeCommand {
         #[arg(long, value_name = "PATH")]
         previous: Option<PathBuf>,
     },
+    /// Generate TypeScript declarations from a local theme manifest
+    Types {
+        /// Theme directory or theme.json
+        #[arg(default_value = ".")]
+        path: PathBuf,
+        /// Write declarations to a file outside the theme directory
+        #[arg(long, value_name = "FILE")]
+        out: Option<PathBuf>,
+    },
     /// Print the verified JSON Schema for theme.json
     Schema,
     /// Preview a theme offline with live reload
     Dev(crate::theme::dev::DevOptions),
-    /// Upload a theme to Studio
-    Push {
-        path: Option<PathBuf>,
-        /// Upload as a draft
-        #[arg(long)]
-        draft: bool,
-        /// Promote after uploading
-        #[arg(long)]
-        promote: bool,
-    },
+    /// Upload an immutable draft release or inspect its package offline
+    Push(PushArgs),
     /// List theme versions in Studio
     Versions {
         /// Filter by theme key
@@ -104,6 +105,40 @@ pub(crate) enum ThemeCommand {
     Rollback(ReleaseArgs),
     /// Deprecate a release
     Deprecate(ReleaseArgs),
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct PushArgs {
+    /// Theme directory
+    #[arg(default_value = ".")]
+    pub path: PathBuf,
+    /// Tenant to upload to (WEBFLARE_TENANT_ID)
+    #[arg(long, value_name = "ID", conflicts_with = "system")]
+    pub tenant: Option<String>,
+    /// Upload as a system publisher
+    #[arg(long)]
+    pub system: bool,
+    /// Upload as an immutable draft (default)
+    #[arg(long)]
+    pub draft: bool,
+    /// Reserved for lifecycle promotion in K8
+    #[arg(long)]
+    pub promote: bool,
+    /// Override the deterministic upload key
+    #[arg(long, value_name = "KEY", value_parser = parse_idempotency_key)]
+    pub idempotency_key: Option<String>,
+    /// Validate and print the package inventory offline
+    #[arg(long)]
+    pub dry_run: bool,
+}
+
+fn parse_idempotency_key(value: &str) -> Result<String, &'static str> {
+    if value.is_empty() || value.trim() != value || value.chars().any(char::is_control) {
+        return Err(
+            "expected a non-empty key without surrounding whitespace or control characters",
+        );
+    }
+    Ok(value.to_owned())
 }
 
 #[derive(Debug, Args)]
