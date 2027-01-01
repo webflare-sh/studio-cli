@@ -2,21 +2,35 @@ use std::num::NonZeroU64;
 use std::thread;
 use std::time::Duration;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
 use super::{
-    Operation, Releases, checked_response, decode, invalid_response, present_digest, read_body,
+    Operation, ReleaseId, Releases, checked_response, decode, invalid_response, present_digest,
+    read_body,
 };
 use crate::config::RemoteConfig;
 use crate::diagnostics::{Diagnostic, Family};
 use crate::theme::ThemePackage;
 
+fn release_id<'de, D: Deserializer<'de>>(value: D) -> Result<NonZeroU64, D::Error> {
+    ReleaseId::deserialize(value)?
+        .number()
+        .map_err(serde::de::Error::custom)
+}
+
+fn next_cursor<'de, D: Deserializer<'de>>(value: D) -> Result<Option<NonZeroU64>, D::Error> {
+    Option::<ReleaseId>::deserialize(value)?
+        .map(|id| id.number())
+        .transpose()
+        .map_err(serde::de::Error::custom)
+}
+
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Versions {
     pub releases: Vec<Version>,
-    #[serde(deserialize_with = "Option::deserialize")]
+    #[serde(deserialize_with = "next_cursor")]
     pub next_cursor: Option<NonZeroU64>,
 }
 
@@ -32,6 +46,7 @@ pub(crate) struct Version {
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Release {
+    #[serde(deserialize_with = "release_id")]
     pub id: NonZeroU64,
     pub key: String,
     pub version: String,

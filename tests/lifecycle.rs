@@ -31,11 +31,17 @@ fn check_empty(request: &Request, method: &str, path: &str) {
     assert!(!request.headers.contains_key("idempotency-key"));
 }
 
-fn release(id: u64, version: &str, status: &str) -> Value {
+fn release(id: impl serde::Serialize, version: &str, status: &str) -> Value {
     json!({
         "id": id, "key": "garden", "version": version, "status": status,
         "deprecated": false, "schemaVersion": 2
     })
+}
+
+fn version_row(id: impl serde::Serialize) -> Value {
+    let mut row = release(id, "1.0.0", "draft");
+    row["activeVersion"] = Value::Null;
+    row
 }
 
 fn upload() -> Value {
@@ -95,6 +101,23 @@ fn push_promotes_the_returned_release_on_creation_and_replay() {
         }
     }
     assert_eq!(sources(&theme), before);
+}
+
+#[test]
+fn push_promotes_a_decimal_string_release_id() {
+    let mock = Mock::new();
+    let theme = Theme::fixture("fallback");
+    let mut draft = upload();
+    draft["release"]["id"] = json!("42");
+    let mut promoted = promotion();
+    promoted["release"]["id"] = json!("42");
+    let (output, [_, promote]) = mock.exchanges(
+        mock.command("push", true).arg(&theme.0).arg("--promote"),
+        0,
+        [(201, draft), (200, promoted)],
+    );
+    check_empty(&promote, "POST", &format!("{TENANT}/42/promote"));
+    assert_eq!(response(&output, true)["release"]["id"], 42);
 }
 
 #[test]
@@ -251,7 +274,7 @@ fn push_never_promotes_an_unsafe_upload_id_or_a_dry_run() {
     let theme = Theme::fixture("fallback");
     let mut command = mock.command("push", true);
     command.arg(&theme.0).arg("--promote");
-    for id in [json!(0), json!("../2"), json!(TOKEN)] {
+    for id in [json!(0), json!("042"), json!("../2"), json!(TOKEN)] {
         let mut body = upload();
         body["release"]["id"] = id;
         let (output, _) = mock.exchange(&mut command, 5, 201, body);
@@ -327,6 +350,54 @@ fn versions_lists_one_page_at_a_time_and_encodes_filters() {
         );
         if !json {
             assert!(output.contains("No releases"));
+        }
+    }
+}
+
+#[test]
+fn versions_normalizes_decimal_string_ids_and_accepts_both_cursor_formats() {
+    let mock = Mock::new();
+    for (id, cursor) in [
+        (42, json!(42)),
+        (42, json!("42")),
+        (u64::MAX, json!(u64::MAX.to_string())),
+    ] {
+        let (output, _) = mock.exchange(
+            &mut mock.command("versions", true),
+            0,
+            200,
+            json!({"releases": [version_row(id.to_string())], "nextCursor": cursor}),
+        );
+        let page = response(&output, true);
+        assert_eq!(page["releases"][0]["id"], id);
+        assert_eq!(page["nextCursor"], id);
+    }
+}
+
+#[test]
+fn versions_rejects_malformed_release_ids_and_cursors() {
+    let mock = Mock::new();
+    for invalid in [
+        json!(0),
+        json!(-1),
+        json!(1.5),
+        json!("0"),
+        json!("abc"),
+        json!("-1"),
+        json!(""),
+        json!("01"),
+        json!("+1"),
+        json!(" 1"),
+        json!("1 "),
+        json!("1.0"),
+        json!("18446744073709551616"),
+    ] {
+        for page in [
+            json!({"releases": [version_row(&invalid)], "nextCursor": null}),
+            json!({"releases": [], "nextCursor": invalid}),
+        ] {
+            let (output, _) = mock.exchange(&mut mock.command("versions", true), 5, 200, page);
+            assert_eq!(response(&output, false)["code"], "invalid-response");
         }
     }
 }
@@ -414,6 +485,23 @@ fn transitions_include_any_earlier_published_rollback_target() {
                 }
             }
         }
+    }
+}
+
+#[test]
+fn transitions_accept_decimal_string_release_ids() {
+    let mock = Mock::new();
+    let mut body = promotion();
+    body["release"]["id"] = json!("42");
+    for name in ["promote", "rollback", "deprecate"] {
+        let (output, request) = mock.exchange(
+            mock.command(name, true).args(["--release", "42"]),
+            0,
+            200,
+            body.clone(),
+        );
+        check_empty(&request, "POST", &format!("{TENANT}/42/{name}"));
+        assert_eq!(response(&output, true)["release"]["id"], 42);
     }
 }
 
@@ -672,8 +760,6 @@ fn echoed_credentials_are_redacted_from_release_metadata() {
 fn numeric_credentials_in_release_responses_are_rejected_before_output() {
     let mock = Mock::with_token("987654321");
     let token = mock.token.parse::<u64>().unwrap();
-    let mut row = release(token, "1.0.0", "draft");
-    row["activeVersion"] = Value::Null;
     let mut nested = promotion();
     nested["release"]["fallbacks"] = json!([{"count": token}]);
     let mut validation = incompatible();
@@ -684,12 +770,22 @@ fn numeric_credentials_in_release_responses_are_rejected_before_output() {
             (
                 "versions",
                 200,
-                json!({"releases": [row], "nextCursor": null}),
+                json!({"releases": [version_row(token)], "nextCursor": null}),
             ),
             (
                 "versions",
                 200,
                 json!({"releases": [], "nextCursor": token}),
+            ),
+            (
+                "versions",
+                200,
+                json!({"releases": [version_row(mock.token)], "nextCursor": null}),
+            ),
+            (
+                "versions",
+                200,
+                json!({"releases": [], "nextCursor": mock.token}),
             ),
             ("promote", 200, nested.clone()),
             ("promote", 422, validation.clone()),

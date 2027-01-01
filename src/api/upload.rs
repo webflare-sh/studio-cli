@@ -1,42 +1,12 @@
-use std::fmt;
-use std::num::NonZeroU64;
-
 use serde::{Deserialize, Serialize};
 
 use super::{
-    Operation, Releases, checked_response, decode, invalid_response, present_digest, read_body,
+    Operation, ReleaseId, Releases, checked_response, decode, invalid_response, present_digest,
+    read_body,
 };
 use crate::config::RemoteConfig;
 use crate::diagnostics::{Diagnostic, Family};
 use crate::theme::ThemePackage;
-
-#[derive(Deserialize, Serialize)]
-#[serde(untagged)]
-pub(crate) enum ReleaseId {
-    Number(u64),
-    Text(String),
-}
-
-impl ReleaseId {
-    // Never use an opaque server-supplied string as a URL component.
-    pub fn number(&self) -> Result<NonZeroU64, Diagnostic> {
-        match self {
-            Self::Number(id) => NonZeroU64::new(*id),
-            Self::Text(id) if id.bytes().all(|b| b.is_ascii_digit()) => id.parse().ok(),
-            Self::Text(_) => None,
-        }
-        .ok_or_else(invalid_response)
-    }
-}
-
-impl fmt::Display for ReleaseId {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Number(id) => id.fmt(f),
-            Self::Text(id) => f.write_str(id),
-        }
-    }
-}
 
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
