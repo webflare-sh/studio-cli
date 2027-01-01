@@ -1,0 +1,1181 @@
+{
+  "en": {
+    "bundle": "fallback",
+    "snapshot": {
+      "tenant": {
+        "id": "1",
+        "slug": "garden",
+        "host": "garden.test",
+        "canonicalOrigin": "https://garden.test",
+        "revision": "1",
+        "locale": "en",
+        "defaultLocale": "en",
+        "publishedLocales": [
+          "en",
+          "de",
+          "ar",
+          "fr"
+        ],
+        "isStaging": false
+      },
+      "theme": {
+        "id": 1,
+        "key": "garden",
+        "ownership": "system",
+        "selectionVersion": 1,
+        "preview": false,
+        "release": {
+          "id": 1,
+          "version": "1.0.0",
+          "digest": "0d2b1fd797d4d2e0cbefd0c3da6f437482380f0a8adc26cbcda2e2c7eb5ff4e6"
+        }
+      },
+      "site": {
+        "locale": "en",
+        "defaultLocale": "en",
+        "settings": {
+          "siteName": "Fieldwork 1",
+          "privacyUrl": "/#privacy"
+        },
+        "navigation": [
+          {
+            "label": "Garden studio",
+            "href": "/"
+          },
+          {
+            "label": "Our gardens",
+            "href": "/gardens"
+          },
+          {
+            "label": "Archive",
+            "href": "/archive"
+          }
+        ],
+        "footer": {
+          "text": "© Fieldwork",
+          "links": [
+            {
+              "label": "Explore the gardens",
+              "href": "/gardens"
+            }
+          ]
+        },
+        "consent": {
+          "title": "Cookies",
+          "description": "Choose your preferences.",
+          "privacyUrl": "/#privacy",
+          "acceptLabel": "Accept",
+          "rejectLabel": "Decline",
+          "settingsLabel": "Settings",
+          "saveLabel": "Save",
+          "essentialLabel": "Essential",
+          "analytics": {
+            "label": "Analytics",
+            "description": "Fieldwork"
+          }
+        },
+        "themeSettings": {
+          "ink": null,
+          "gap": 0,
+          "showName": false,
+          "caption": "Seeds & \"soil\"",
+          "note": null,
+          "more": null,
+          "logo": null
+        },
+        "branding": {
+          "primary": "#196556",
+          "accent": "#a65109",
+          "colorMode": "light"
+        }
+      },
+      "page": {
+        "title": "Our gardens",
+        "path": "/gardens",
+        "alternates": {
+          "en": "/gardens",
+          "de": "/de/gardens",
+          "ar": "/ar/gardens"
+        },
+        "sections": [
+          {
+            "width": "large",
+            "spacing": "regular",
+            "blocks": [
+              {
+                "blockType": "hero",
+                "heading": "Gardens for every season",
+                "intro": "From the first sketch to the first bloom.",
+                "slots": {
+                  "content": [
+                    {
+                      "blockType": "richText",
+                      "paragraphs": [
+                        "Our gardens"
+                      ]
+                    },
+                    {
+                      "blockType": "cta",
+                      "link": {
+                        "label": "Explore the gardens",
+                        "href": "/archive"
+                      }
+                    }
+                  ],
+                  "media": [
+                    {
+                      "blockType": "image",
+                      "src": "/media/garden/w960",
+                      "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                      "alt": "Hills at dawn",
+                      "width": 960,
+                      "height": 640
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "width": "regular",
+            "spacing": "compact",
+            "anchor": "visit",
+            "colorMode": "dark",
+            "blocks": [
+              {
+                "blockType": "richText",
+                "paragraphs": [
+                  "Our gardens"
+                ],
+                "content": [
+                  {
+                    "type": "p",
+                    "runs": [
+                      {
+                        "text": "Our gardens",
+                        "href": "/gardens",
+                        "bold": true
+                      },
+                      {
+                        "text": " < & > ",
+                        "italic": true
+                      },
+                      {
+                        "text": "🌱"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "blockType": "image",
+                "src": "/media/garden/w960",
+                "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                "alt": "Hills at dawn",
+                "width": 960,
+                "height": 640
+              },
+              {
+                "blockType": "features",
+                "items": [
+                  {
+                    "title": "Our gardens",
+                    "text": "From the first sketch to the first bloom."
+                  }
+                ]
+              },
+              {
+                "blockType": "cta",
+                "link": {
+                  "label": "Explore the gardens",
+                  "href": "/archive"
+                }
+              },
+              {
+                "blockType": "form",
+                "title": "Plan a visit",
+                "formId": "7",
+                "fields": [
+                  {
+                    "type": "text",
+                    "name": "name",
+                    "label": "Name",
+                    "required": true
+                  },
+                  {
+                    "type": "email",
+                    "name": "email",
+                    "label": "Email",
+                    "required": true
+                  }
+                ],
+                "controls": [
+                  {
+                    "type": "text",
+                    "name": "name",
+                    "label": "Name",
+                    "required": true
+                  },
+                  {
+                    "type": "email",
+                    "name": "email",
+                    "label": "Email",
+                    "required": true
+                  },
+                  {
+                    "type": "select",
+                    "name": "season",
+                    "label": "Season",
+                    "required": true,
+                    "options": [
+                      {
+                        "value": "spring",
+                        "label": "Spring"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "textarea",
+                    "name": "message",
+                    "label": "Message",
+                    "required": false
+                  },
+                  {
+                    "type": "checkbox",
+                    "name": "updates",
+                    "label": "Updates",
+                    "required": false
+                  }
+                ]
+              },
+              {
+                "blockType": "stats",
+                "items": [
+                  {
+                    "value": "12",
+                    "label": "Our gardens"
+                  }
+                ]
+              },
+              {
+                "blockType": "testimonials",
+                "items": [
+                  {
+                    "author": "A",
+                    "quote": "From the first sketch to the first bloom.",
+                    "portrait": {
+                      "src": "/media/garden/w960",
+                      "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                      "alt": "Hills at dawn",
+                      "width": 960,
+                      "height": 640
+                    }
+                  }
+                ]
+              },
+              {
+                "blockType": "faq",
+                "items": [
+                  {
+                    "question": "Our gardens?",
+                    "paragraphs": [
+                      "From the first sketch to the first bloom."
+                    ]
+                  }
+                ]
+              },
+              {
+                "blockType": "steps",
+                "items": [
+                  {
+                    "title": "Our gardens",
+                    "marker": "1"
+                  }
+                ]
+              },
+              {
+                "blockType": "logoCloud",
+                "items": [
+                  {
+                    "image": {
+                      "src": "/media/garden/w960",
+                      "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                      "alt": "Hills at dawn",
+                      "width": 960,
+                      "height": 640
+                    },
+                    "href": "/gardens"
+                  }
+                ]
+              },
+              {
+                "blockType": "pageCards",
+                "items": [
+                  {
+                    "title": "Our gardens",
+                    "href": "/gardens",
+                    "image": {
+                      "src": "/media/garden/w960",
+                      "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                      "alt": "Hills at dawn",
+                      "width": 960,
+                      "height": 640
+                    }
+                  }
+                ]
+              },
+              {
+                "blockType": "columns",
+                "slots": {
+                  "left": [
+                    {
+                      "blockType": "richText",
+                      "paragraphs": [
+                        "Our gardens"
+                      ],
+                      "content": [
+                        {
+                          "type": "p",
+                          "runs": [
+                            {
+                              "text": "Our gardens",
+                              "href": "/gardens",
+                              "bold": true
+                            },
+                            {
+                              "text": " < & > ",
+                              "italic": true
+                            },
+                            {
+                              "text": "🌱"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "blockType": "image",
+                      "src": "/media/garden/w960",
+                      "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                      "alt": "Hills at dawn",
+                      "width": 960,
+                      "height": 640
+                    },
+                    {
+                      "blockType": "features",
+                      "items": [
+                        {
+                          "title": "Our gardens",
+                          "text": "From the first sketch to the first bloom."
+                        }
+                      ]
+                    },
+                    {
+                      "blockType": "cta",
+                      "link": {
+                        "label": "Explore the gardens",
+                        "href": "/archive"
+                      }
+                    }
+                  ],
+                  "right": [
+                    {
+                      "blockType": "form",
+                      "title": "Plan a visit",
+                      "formId": "7",
+                      "fields": [
+                        {
+                          "type": "text",
+                          "name": "name",
+                          "label": "Name",
+                          "required": true
+                        },
+                        {
+                          "type": "email",
+                          "name": "email",
+                          "label": "Email",
+                          "required": true
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "type": "text",
+                          "name": "name",
+                          "label": "Name",
+                          "required": true
+                        },
+                        {
+                          "type": "email",
+                          "name": "email",
+                          "label": "Email",
+                          "required": true
+                        },
+                        {
+                          "type": "select",
+                          "name": "season",
+                          "label": "Season",
+                          "required": true,
+                          "options": [
+                            {
+                              "value": "spring",
+                              "label": "Spring"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "textarea",
+                          "name": "message",
+                          "label": "Message",
+                          "required": false
+                        },
+                        {
+                          "type": "checkbox",
+                          "name": "updates",
+                          "label": "Updates",
+                          "required": false
+                        }
+                      ]
+                    },
+                    {
+                      "blockType": "stats",
+                      "items": [
+                        {
+                          "value": "12",
+                          "label": "Our gardens"
+                        }
+                      ]
+                    },
+                    {
+                      "blockType": "testimonials",
+                      "items": [
+                        {
+                          "author": "A",
+                          "quote": "From the first sketch to the first bloom.",
+                          "portrait": {
+                            "src": "/media/garden/w960",
+                            "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                            "alt": "Hills at dawn",
+                            "width": 960,
+                            "height": 640
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "blockType": "faq",
+                      "items": [
+                        {
+                          "question": "Our gardens?",
+                          "paragraphs": [
+                            "From the first sketch to the first bloom."
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "blockType": "steps",
+                      "items": [
+                        {
+                          "title": "Our gardens",
+                          "marker": "1"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "ui": {
+        "locale": "en",
+        "direction": "ltr",
+        "nativeName": "English",
+        "defaultLocale": "en",
+        "homeUrl": "/",
+        "alternates": [
+          {
+            "locale": "en",
+            "direction": "ltr",
+            "nativeName": "English",
+            "href": "/gardens"
+          },
+          {
+            "locale": "de",
+            "direction": "ltr",
+            "nativeName": "Deutsch",
+            "href": "/de/gardens"
+          },
+          {
+            "locale": "ar",
+            "direction": "rtl",
+            "nativeName": "العربية",
+            "href": "/ar/gardens"
+          }
+        ],
+        "copy": {
+          "top": "Back to top",
+          "privacy": "Privacy policy",
+          "close": "Close",
+          "choose": "Choose",
+          "privacyLabel": "I agree to the privacy policy.",
+          "submitLabel": "Send",
+          "successMessage": "Thank you for your message.",
+          "sending": "Sending",
+          "invalid": "Please check the highlighted fields.",
+          "retry": "Please wait a minute.",
+          "failure": "Unable to send. Check the security challenge and try again.",
+          "javascript": "Enable JavaScript to complete the security challenge.",
+          "title": "Cookies",
+          "description": "Choose which optional cookies to allow.",
+          "acceptLabel": "Accept all",
+          "rejectLabel": "Reject all",
+          "settingsLabel": "Cookie settings",
+          "saveLabel": "Save preferences",
+          "essentialLabel": "Essential",
+          "analytics": "Analytics",
+          "marketing": "Marketing",
+          "languageLabel": "Language",
+          "menuLabel": "Menu",
+          "mainNavLabel": "Main",
+          "footerNavLabel": "Footer",
+          "skipToContent": "Skip to content",
+          "formUnavailable": "This form is temporarily unavailable."
+        }
+      }
+    },
+    "media": [
+      "/media/garden/w960",
+      "/media/garden/w480"
+    ]
+  },
+  "de": {
+    "bundle": "mixed",
+    "snapshot": {
+      "tenant": {
+        "id": "1",
+        "slug": "garden",
+        "host": "garden.test",
+        "canonicalOrigin": "https://garden.test",
+        "revision": "1",
+        "locale": "de",
+        "defaultLocale": "en",
+        "publishedLocales": [
+          "en",
+          "de",
+          "ar",
+          "fr"
+        ],
+        "isStaging": false
+      },
+      "theme": {
+        "id": 1,
+        "key": "garden",
+        "ownership": "system",
+        "selectionVersion": 1,
+        "preview": false,
+        "release": {
+          "id": 2,
+          "version": "1.1.0",
+          "digest": "74a20e49e3e14dd23ae81e89aa1bbc29f7ac32f722c08232061281c7ae3162f1"
+        }
+      },
+      "site": {
+        "locale": "de",
+        "defaultLocale": "en",
+        "settings": {
+          "siteName": "Fieldwork 1",
+          "privacyUrl": "/de#privacy"
+        },
+        "navigation": [
+          {
+            "label": "Gartenatelier",
+            "href": "/de"
+          },
+          {
+            "label": "Gartenprojekte",
+            "href": "/de/gardens"
+          },
+          {
+            "label": "Projektarchiv",
+            "href": "/de/archive"
+          }
+        ],
+        "footer": {
+          "text": "© Fieldwork",
+          "links": [
+            {
+              "label": "Gartenplanung und Landschaftsgestaltung entdecken",
+              "href": "/de/gardens"
+            }
+          ]
+        },
+        "consent": {
+          "title": "Cookies",
+          "description": "Datenschutzeinstellungen auswählen.",
+          "privacyUrl": "/de#privacy",
+          "acceptLabel": "Akzeptieren",
+          "rejectLabel": "Ablehnen",
+          "settingsLabel": "Einstellungen",
+          "saveLabel": "Speichern",
+          "essentialLabel": "Erforderlich",
+          "analytics": {
+            "label": "Statistik",
+            "description": "Fieldwork"
+          }
+        },
+        "themeSettings": {
+          "ink": "#215346",
+          "gap": 1,
+          "showName": true,
+          "caption": "Open garden",
+          "note": "Offen",
+          "more": {
+            "kind": "page",
+            "href": "/de/archive"
+          },
+          "logo": {
+            "src": "/media/garden/w480",
+            "srcSet": null,
+            "width": 480,
+            "height": 320,
+            "alt": "Seedling"
+          }
+        },
+        "branding": {
+          "primary": "#196556",
+          "accent": "#a65109",
+          "colorMode": "light"
+        }
+      },
+      "page": {
+        "title": "Gartenprojekte",
+        "path": "/de/gardens",
+        "alternates": {
+          "en": "/gardens",
+          "de": "/de/gardens",
+          "ar": "/ar/gardens"
+        },
+        "sections": [
+          {
+            "width": "large",
+            "spacing": "regular",
+            "blocks": [
+              {
+                "blockType": "hero",
+                "heading": "Gärten für jede Jahreszeit",
+                "intro": "Von der ersten Skizze bis zur ersten Blüte.",
+                "slots": {
+                  "content": [
+                    {
+                      "blockType": "richText",
+                      "paragraphs": [
+                        "Gartenprojekte"
+                      ]
+                    },
+                    {
+                      "blockType": "cta",
+                      "link": {
+                        "label": "Gartenplanung und Landschaftsgestaltung entdecken",
+                        "href": "/de/archive"
+                      }
+                    }
+                  ],
+                  "media": [
+                    {
+                      "blockType": "image",
+                      "src": "/media/garden/w960",
+                      "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                      "alt": "Hügel im Morgenlicht",
+                      "width": 960,
+                      "height": 640
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "width": "regular",
+            "spacing": "compact",
+            "anchor": "visit",
+            "colorMode": "dark",
+            "blocks": [
+              {
+                "blockType": "columns",
+                "slots": {
+                  "left": [
+                    {
+                      "blockType": "image",
+                      "src": "/media/garden/w960",
+                      "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                      "alt": "Hügel im Morgenlicht",
+                      "width": 960,
+                      "height": 640
+                    },
+                    {
+                      "blockType": "richText",
+                      "paragraphs": [
+                        "Gartenprojekte"
+                      ],
+                      "content": [
+                        {
+                          "type": "p",
+                          "runs": [
+                            {
+                              "text": "Gartenprojekte",
+                              "href": "/de/gardens",
+                              "bold": true
+                            },
+                            {
+                              "text": " < & > ",
+                              "italic": true
+                            },
+                            {
+                              "text": "🌱"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "right": [
+                    {
+                      "blockType": "form",
+                      "title": "Besichtigung vereinbaren",
+                      "formId": "7",
+                      "fields": [
+                        {
+                          "type": "text",
+                          "name": "name",
+                          "label": "Name",
+                          "required": true
+                        },
+                        {
+                          "type": "email",
+                          "name": "email",
+                          "label": "E-Mail-Adresse",
+                          "required": true
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "type": "text",
+                          "name": "name",
+                          "label": "Name",
+                          "required": true
+                        },
+                        {
+                          "type": "email",
+                          "name": "email",
+                          "label": "E-Mail-Adresse",
+                          "required": true
+                        },
+                        {
+                          "type": "select",
+                          "name": "season",
+                          "label": "Jahreszeit",
+                          "required": true,
+                          "options": [
+                            {
+                              "value": "spring",
+                              "label": "Frühling"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "textarea",
+                          "name": "message",
+                          "label": "Nachricht",
+                          "required": false
+                        },
+                        {
+                          "type": "checkbox",
+                          "name": "updates",
+                          "label": "Neuigkeiten",
+                          "required": false
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "ui": {
+        "locale": "de",
+        "direction": "ltr",
+        "nativeName": "Deutsch",
+        "defaultLocale": "en",
+        "homeUrl": "/de",
+        "alternates": [
+          {
+            "locale": "en",
+            "direction": "ltr",
+            "nativeName": "English",
+            "href": "/gardens"
+          },
+          {
+            "locale": "de",
+            "direction": "ltr",
+            "nativeName": "Deutsch",
+            "href": "/de/gardens"
+          },
+          {
+            "locale": "ar",
+            "direction": "rtl",
+            "nativeName": "العربية",
+            "href": "/ar/gardens"
+          }
+        ],
+        "copy": {
+          "top": "Nach oben",
+          "privacy": "Datenschutzerklärung",
+          "close": "Schließen",
+          "choose": "Auswählen",
+          "privacyLabel": "Ich stimme der Datenschutzerklärung zu.",
+          "submitLabel": "Senden",
+          "successMessage": "Vielen Dank für Ihre Nachricht.",
+          "sending": "Wird gesendet",
+          "invalid": "Bitte prüfen Sie die markierten Felder.",
+          "retry": "Bitte warten Sie eine Minute.",
+          "failure": "Senden fehlgeschlagen. Prüfen Sie die Sicherheitsabfrage.",
+          "javascript": "Aktivieren Sie JavaScript für die Sicherheitsabfrage.",
+          "title": "Cookies",
+          "description": "Wählen Sie, welche Cookies Sie zulassen.",
+          "acceptLabel": "Alle akzeptieren",
+          "rejectLabel": "Alle ablehnen",
+          "settingsLabel": "Cookie-Einstellungen",
+          "saveLabel": "Auswahl speichern",
+          "essentialLabel": "Erforderlich",
+          "analytics": "Analyse",
+          "marketing": "Marketing",
+          "languageLabel": "Sprache",
+          "menuLabel": "Menü",
+          "mainNavLabel": "Hauptmenü",
+          "footerNavLabel": "Fußzeile",
+          "skipToContent": "Zum Inhalt springen",
+          "formUnavailable": "Dieses Formular ist vorübergehend nicht verfügbar."
+        }
+      }
+    },
+    "media": [
+      "/media/garden/w960",
+      "/media/garden/w480"
+    ]
+  },
+  "ar": {
+    "bundle": "mixed",
+    "snapshot": {
+      "tenant": {
+        "id": "1",
+        "slug": "garden",
+        "host": "garden.test",
+        "canonicalOrigin": "https://garden.test",
+        "revision": "1",
+        "locale": "ar",
+        "defaultLocale": "en",
+        "publishedLocales": [
+          "en",
+          "de",
+          "ar",
+          "fr"
+        ],
+        "isStaging": false
+      },
+      "theme": {
+        "id": 1,
+        "key": "garden",
+        "ownership": "system",
+        "selectionVersion": 1,
+        "preview": false,
+        "release": {
+          "id": 2,
+          "version": "1.1.0",
+          "digest": "74a20e49e3e14dd23ae81e89aa1bbc29f7ac32f722c08232061281c7ae3162f1"
+        }
+      },
+      "site": {
+        "locale": "ar",
+        "defaultLocale": "en",
+        "settings": {
+          "siteName": "Fieldwork 1",
+          "privacyUrl": "/ar#privacy"
+        },
+        "navigation": [
+          {
+            "label": "استوديو الحدائق",
+            "href": "/ar"
+          },
+          {
+            "label": "حدائقنا",
+            "href": "/ar/gardens"
+          },
+          {
+            "label": "الأرشيف",
+            "href": "/ar/archive"
+          }
+        ],
+        "footer": {
+          "text": "© Fieldwork",
+          "links": [
+            {
+              "label": "استكشف الحدائق",
+              "href": "/ar/gardens"
+            }
+          ]
+        },
+        "consent": {
+          "title": "ملفات تعريف الارتباط",
+          "description": "اختر تفضيلاتك.",
+          "privacyUrl": "/ar#privacy",
+          "acceptLabel": "قبول",
+          "rejectLabel": "رفض",
+          "settingsLabel": "الإعدادات",
+          "saveLabel": "حفظ",
+          "essentialLabel": "ضروري",
+          "analytics": {
+            "label": "التحليلات",
+            "description": "Fieldwork"
+          }
+        },
+        "themeSettings": {
+          "ink": "#ffeebb",
+          "gap": 0.5,
+          "showName": true,
+          "caption": "أهلاً",
+          "note": "",
+          "more": {
+            "kind": "anchor",
+            "href": "#top"
+          },
+          "logo": null
+        },
+        "branding": {
+          "primary": "#196556",
+          "accent": "#a65109",
+          "colorMode": "dark"
+        }
+      },
+      "page": {
+        "title": "حدائقنا",
+        "path": "/ar/gardens",
+        "alternates": {
+          "en": "/gardens",
+          "de": "/de/gardens",
+          "ar": "/ar/gardens"
+        },
+        "sections": [
+          {
+            "width": "large",
+            "spacing": "regular",
+            "blocks": [
+              {
+                "blockType": "richText",
+                "paragraphs": [
+                  "حدائقنا"
+                ],
+                "content": [
+                  {
+                    "type": "p",
+                    "runs": [
+                      {
+                        "text": "حدائقنا",
+                        "href": "/ar/gardens",
+                        "bold": true
+                      },
+                      {
+                        "text": " < & > ",
+                        "italic": true
+                      },
+                      {
+                        "text": "🌱"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "blockType": "cta",
+                "link": {
+                  "label": "استكشف الحدائق",
+                  "href": "/ar/archive"
+                }
+              }
+            ]
+          },
+          {
+            "width": "regular",
+            "spacing": "compact",
+            "anchor": "visit",
+            "colorMode": "dark",
+            "blocks": [
+              {
+                "blockType": "columns",
+                "slots": {
+                  "left": [
+                    {
+                      "blockType": "image",
+                      "src": "/media/garden/w960",
+                      "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                      "alt": "تلال عند الفجر",
+                      "width": 960,
+                      "height": 640
+                    },
+                    {
+                      "blockType": "richText",
+                      "paragraphs": [
+                        "حدائقنا"
+                      ],
+                      "content": [
+                        {
+                          "type": "p",
+                          "runs": [
+                            {
+                              "text": "حدائقنا",
+                              "href": "/ar/gardens",
+                              "bold": true
+                            },
+                            {
+                              "text": " < & > ",
+                              "italic": true
+                            },
+                            {
+                              "text": "🌱"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "right": [
+                    {
+                      "blockType": "form",
+                      "title": "خطط لزيارة",
+                      "formId": "7",
+                      "fields": [
+                        {
+                          "type": "text",
+                          "name": "name",
+                          "label": "الاسم",
+                          "required": true
+                        },
+                        {
+                          "type": "email",
+                          "name": "email",
+                          "label": "البريد الإلكتروني",
+                          "required": true
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "type": "text",
+                          "name": "name",
+                          "label": "الاسم",
+                          "required": true
+                        },
+                        {
+                          "type": "email",
+                          "name": "email",
+                          "label": "البريد الإلكتروني",
+                          "required": true
+                        },
+                        {
+                          "type": "select",
+                          "name": "season",
+                          "label": "الموسم",
+                          "required": true,
+                          "options": [
+                            {
+                              "value": "spring",
+                              "label": "الربيع"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "textarea",
+                          "name": "message",
+                          "label": "الرسالة",
+                          "required": false
+                        },
+                        {
+                          "type": "checkbox",
+                          "name": "updates",
+                          "label": "الأخبار",
+                          "required": false
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "ui": {
+        "locale": "ar",
+        "direction": "rtl",
+        "nativeName": "العربية",
+        "defaultLocale": "en",
+        "homeUrl": "/ar",
+        "alternates": [
+          {
+            "locale": "en",
+            "direction": "ltr",
+            "nativeName": "English",
+            "href": "/gardens"
+          },
+          {
+            "locale": "de",
+            "direction": "ltr",
+            "nativeName": "Deutsch",
+            "href": "/de/gardens"
+          },
+          {
+            "locale": "ar",
+            "direction": "rtl",
+            "nativeName": "العربية",
+            "href": "/ar/gardens"
+          }
+        ],
+        "copy": {
+          "top": "أعلى الصفحة",
+          "privacy": "سياسة الخصوصية",
+          "close": "إغلاق",
+          "choose": "اختر",
+          "privacyLabel": "أوافق على سياسة الخصوصية.",
+          "submitLabel": "إرسال",
+          "successMessage": "شكرًا على رسالتك.",
+          "sending": "جارٍ الإرسال",
+          "invalid": "تحقق من الحقول المحددة.",
+          "retry": "انتظر دقيقة.",
+          "failure": "تعذر الإرسال. تحقق من اختبار الأمان.",
+          "javascript": "فعّل JavaScript لإجراء اختبار الأمان.",
+          "title": "ملفات تعريف الارتباط",
+          "description": "اختر الملفات التي تسمح بها.",
+          "acceptLabel": "قبول الكل",
+          "rejectLabel": "رفض الكل",
+          "settingsLabel": "إعدادات ملفات تعريف الارتباط",
+          "saveLabel": "حفظ التفضيلات",
+          "essentialLabel": "ضرورية",
+          "analytics": "التحليلات",
+          "marketing": "التسويق",
+          "languageLabel": "اللغة",
+          "menuLabel": "القائمة",
+          "mainNavLabel": "القائمة الرئيسية",
+          "footerNavLabel": "تذييل الصفحة",
+          "skipToContent": "تخطَّ إلى المحتوى",
+          "formUnavailable": "هذا النموذج غير متاح مؤقتًا."
+        }
+      }
+    },
+    "media": [
+      "/media/garden/w960",
+      "/media/garden/w480"
+    ]
+  }
+}

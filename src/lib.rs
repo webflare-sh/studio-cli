@@ -3,6 +3,9 @@ mod cli;
 mod commands;
 mod config;
 pub mod diagnostics;
+pub mod renderer;
+
+pub use diagnostics::Diagnostic as CliError;
 
 use std::env;
 use std::ffi::OsString;

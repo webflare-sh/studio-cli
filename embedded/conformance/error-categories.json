@@ -1,0 +1,21 @@
+{
+  "manifest": [
+    "invalid-json", "duplicate-key", "manifest-limit", "unsupported-version", "unsupported-runtime",
+    "unknown-field", "invalid-manifest", "incompatible-settings", "settings-limit"
+  ],
+  "bundle": [
+    "invalid-path", "duplicate-path", "undeclared-file", "missing-file", "bundle-limit", "invalid-source",
+    "invalid-raster", "invalid-font"
+  ],
+  "liquid": [
+    "invalid-syntax", "unknown-tag", "unknown-filter", "invalid-partial", "missing-partial", "partial-cycle",
+    "partial-depth", "control-depth", "template-limit", "loop-limit", "node-limit", "output-limit",
+    "undefined-variable", "render-error"
+  ],
+  "render": [
+    "input-limit", "malformed-html", "unsafe-element", "unsafe-attribute", "unsafe-url", "unsafe-svg",
+    "forged-marker", "invalid-structure", "invalid-nesting", "node-limit", "depth-limit", "output-limit"
+  ],
+  "css": ["css-limit", "invalid-syntax", "unsafe-selector", "unsafe-declaration", "unsafe-at-rule"],
+  "settings": ["unknown-setting", "incompatible-type", "invalid-value", "unavailable-reference", "settings-limit"]
+}

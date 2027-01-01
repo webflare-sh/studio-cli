@@ -7,7 +7,8 @@ accept arguments and check configuration where required, then return
 
 ## Build and install
 
-Use Rust 1.85 or newer. From the repository root, build and run a smoke test.
+Use Rust 1.85 or newer and a C compiler for QuickJS. The build uses prebuilt
+bindings and needs neither libclang nor Node.js. From the repository root, run
 
 ```sh
 cargo build --locked
@@ -15,6 +16,22 @@ cargo run --locked -- info --json
 ```
 
 Install the binary on your Cargo path with `cargo install --locked --path .`.
+
+## Vendored renderer
+
+`embedded/conformance/` contains Studio's public C5 export, including LiquidJS,
+the theme schema, diagnostic catalog, synthetic inputs and reviewed goldens.
+The renderer verifies the pinned manifest and embedded files before running
+JavaScript. `cargo test --locked` checks the entire inventory and compares all
+11 outputs byte-for-byte, keeping the goldens outside QuickJS.
+
+To refresh, run `scripts/sync-conformance.sh /path/to/public/conformance [expected-digest]`.
+The script verifies the staged manifest, versions, file inventory and hashes
+before replacing the export. Supply the trusted release digest to enforce a
+match before replacement. If omitted, compare the printed canonical digest
+with the trusted release yourself. Review the diff.
+Update `CONFORMANCE_DIGEST` in `src/renderer/artifact.rs` and the example below,
+then run `cargo test --locked`. Keep local files outside the export directory.
 
 ## Commands
 
@@ -67,7 +84,9 @@ contract versions.
     "themeApiVersion": 1,
     "liquidContractVersion": 1,
     "contentApiVersion": 4,
-    "manifestVersion": 1
+    "manifestVersion": 1,
+    "rendererVersion": 1,
+    "conformanceDigest": "560db452fff47074bcf96734d596f35c5fa7e6f550194b27d5628826f1b61448"
   }
 }
 ```
