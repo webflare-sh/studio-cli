@@ -1,3 +1,4 @@
+pub mod dev;
 mod validate;
 
 use std::collections::BTreeMap;
@@ -95,11 +96,19 @@ struct SourceFile {
     size: u64,
 }
 
-fn inventory(root: &Path, max_files: usize) -> Result<BTreeMap<String, SourceFile>, CliError> {
+fn inventory(
+    root: &Path,
+    max_files: usize,
+    mut remaining_entries: usize,
+) -> Result<BTreeMap<String, SourceFile>, CliError> {
     let mut files = BTreeMap::new();
     let mut pending = vec![(root.to_owned(), String::new())];
     while let Some((dir, prefix)) = pending.pop() {
         for entry in fs::read_dir(&dir).map_err(|error| read_error(&dir, error))? {
+            if remaining_entries == 0 {
+                return Err(bundle_limit(".", "Too many directory entries"));
+            }
+            remaining_entries -= 1;
             let entry = entry.map_err(|error| read_error(&dir, error))?;
             let file = entry.path();
             let name = entry
@@ -216,10 +225,16 @@ fn check_inventory(
 }
 
 fn read_bundle(root: &Path, limits: &BundleLimits) -> Result<Vec<BundleEntry>, CliError> {
-    let files = inventory(root, limits.files)?;
-    check_inventory(&files, limits)?;
+    read_inventory(&inventory(root, limits.files, usize::MAX)?, limits)
+}
+
+fn read_inventory(
+    files: &BTreeMap<String, SourceFile>,
+    limits: &BundleLimits,
+) -> Result<Vec<BundleEntry>, CliError> {
+    check_inventory(files, limits)?;
     files
-        .into_iter()
-        .map(|(path, file)| read_entry(&file.location, path, file.size))
+        .iter()
+        .map(|(path, file)| read_entry(&file.location, path.clone(), file.size))
         .collect()
 }

@@ -92,6 +92,37 @@ fn resource_limit(error: &Object<'_>, remaining: usize) -> rquickjs::Result<Opti
     Ok(None)
 }
 
+fn manifest_location(source: &str, code: &str, offset: Option<usize>) -> Option<(usize, usize)> {
+    // The renderer indexes the original JS string in UTF-16 code units.
+    if let Some(offset) = offset {
+        let (mut line, mut column) = (1, 1);
+        for unit in source.encode_utf16().take(offset) {
+            if unit == u16::from(b'\n') {
+                line += 1;
+                column = 1;
+            } else {
+                column += 1;
+            }
+        }
+        return Some((line, column));
+    }
+
+    // The embedded renderer discards JSON.parse's position for syntax errors.
+    // Recover it without changing the Studio diagnostic or parsing valid input again.
+    if code != "invalid-json" {
+        return None;
+    }
+    let error = serde_json::from_str::<serde::de::IgnoredAny>(source).err()?;
+    let line = source.split('\n').nth(error.line() - 1)?;
+    let byte = if error.is_eof() {
+        line.len()
+    } else {
+        error.column().saturating_sub(1)
+    };
+    let column = line.get(..byte)?.encode_utf16().count() + 1;
+    Some((error.line(), column))
+}
+
 impl Engine {
     pub fn new(limits: RuntimeLimits, categories: Categories) -> Result<Self, CliError> {
         // QuickJS treats zero limits as unlimited. Allow enough space for its
@@ -117,6 +148,14 @@ impl Engine {
         &self,
         action: impl FnOnce(&Ctx<'_>) -> rquickjs::Result<T>,
     ) -> Result<T, CliError> {
+        self.execute_with_manifest(None, action)
+    }
+
+    pub fn execute_with_manifest<T>(
+        &self,
+        manifest: Option<&str>,
+        action: impl FnOnce(&Ctx<'_>) -> rquickjs::Result<T>,
+    ) -> Result<T, CliError> {
         let start = Instant::now();
         let timeout = self.timeout;
         let timed_out = Arc::new(AtomicBool::new(false));
@@ -133,7 +172,7 @@ impl Engine {
             // Context::with holds the runtime lock. Clear the handler after it unlocks.
             let _guard = InterruptGuard(rt);
             self.context
-                .with(|ctx| action(&ctx).map_err(|error| self.diagnostic(&ctx, error)))
+                .with(|ctx| action(&ctx).map_err(|error| self.diagnostic(&ctx, error, manifest)))
         };
         if timed_out.load(Ordering::Relaxed) || start.elapsed() >= timeout {
             return Err(timeout_error());
@@ -141,7 +180,7 @@ impl Engine {
         result
     }
 
-    fn diagnostic(&self, ctx: &Ctx<'_>, mut error: Error) -> CliError {
+    fn diagnostic(&self, ctx: &Ctx<'_>, mut error: Error, manifest: Option<&str>) -> CliError {
         // UTF-8 conversion can return Error::Unknown with a pending QuickJS OOM.
         // Reading the exception's own fields can also fail. Try that new exception
         // once, always consuming it even if a getter keeps throwing.
@@ -150,7 +189,7 @@ impl Engine {
             let Some(exception) = thrown.as_object() else {
                 break;
             };
-            match self.exception_diagnostic(exception) {
+            match self.exception_diagnostic(exception, manifest) {
                 Ok(diagnostic) => return diagnostic,
                 Err(next) => {
                     error = next;
@@ -165,7 +204,11 @@ impl Engine {
         CliError::new(Family::Internal, "renderer-runtime", error.to_string())
     }
 
-    fn exception_diagnostic(&self, error: &Object<'_>) -> rquickjs::Result<CliError> {
+    fn exception_diagnostic(
+        &self,
+        error: &Object<'_>,
+        manifest: Option<&str>,
+    ) -> rquickjs::Result<CliError> {
         // Studio errors may wrap a resource failure. Bound traversal for cyclic causes.
         if let Some(limit) = resource_limit(error, 4)? {
             return Ok(limit);
@@ -204,6 +247,16 @@ impl Engine {
         };
         diagnostic.line = error.get("line")?;
         diagnostic.column = error.get("column")?;
+        if family == Family::Manifest && (diagnostic.line.is_none() || diagnostic.column.is_none())
+        {
+            let offset = error.get("offset")?;
+            if let Some((line, column)) =
+                manifest.and_then(|source| manifest_location(source, code, offset))
+            {
+                diagnostic.line.get_or_insert(line);
+                diagnostic.column.get_or_insert(column);
+            }
+        }
         Ok(diagnostic)
     }
 }

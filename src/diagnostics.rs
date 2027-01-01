@@ -41,7 +41,7 @@ pub enum Family {
     Internal,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct Diagnostic {
     pub family: Family,
     pub code: &'static str,

@@ -184,6 +184,10 @@ fn usage_errors_are_readable_or_json_even_when_json_follows_the_error() {
         (&["theme", "rollback"], "--release"),
         (&["theme", "deprecate"], "--release"),
         (&["theme", "dev", "--port", "65536"], "--port"),
+        (&["theme", "dev", "--locale", "fr"], "--locale"),
+        (&["theme", "dev", "--mode", "auto"], "--mode"),
+        (&["theme", "dev", "--host", "0.0.0.0"], "--host"),
+        (&["theme", "dev", "--host", "example.com"], "--host"),
         (&["theme"], "Usage:"),
     ] {
         let human = run(&mut cli(args), 2);
@@ -247,19 +251,20 @@ fn url_credentials_and_query_parameters_are_absent_from_usage_errors() {
 #[test]
 fn offline_commands_ignore_remote_settings() {
     let dir = TestDir::new("offline");
-    for args in [["theme", "init"], ["theme", "dev"]] {
-        assert!(run(&mut cli(&args), 6).contains("not implemented"));
-        let error = response(cli(&args).arg("--json"), 6);
-        assert_eq!(error["code"], "not-implemented");
-    }
+    assert!(run(&mut cli(&["theme", "init"]), 6).contains("not implemented"));
     for args in OFFLINE_THEMES.iter().chain([&["info"].as_slice()]) {
+        let mut command = cli(args);
         let status = match *args {
             ["info"] | ["theme", "schema"] => 0,
+            ["theme", "dev"] => {
+                command.arg("missing-theme");
+                3
+            }
             ["theme", "validate"] => 3,
             _ => 6,
         };
         run(
-            cli(args)
+            command
                 .current_dir(&dir.0)
                 .arg("--json")
                 .env("WEBFLARE_CONFIG", "missing-config.json")
@@ -272,26 +277,22 @@ fn offline_commands_ignore_remote_settings() {
 
 #[test]
 fn planned_theme_options_parse() {
-    for args in [
-        &[
-            "theme",
-            "init",
-            "--dir",
-            "out",
-            "--name",
-            "example",
-            "--template",
-            "base",
-            "--no-input",
-            "--force",
-        ][..],
-        &["theme", "dev", ".", "--port", "8080", "--host", "localhost"],
-    ] {
-        assert_eq!(
-            response(cli(args).arg("--json"), 6)["code"],
-            "not-implemented"
-        );
-    }
+    let args = [
+        "theme",
+        "init",
+        "--dir",
+        "out",
+        "--name",
+        "example",
+        "--template",
+        "base",
+        "--no-input",
+        "--force",
+    ];
+    assert_eq!(
+        response(cli(&args).arg("--json"), 6)["code"],
+        "not-implemented"
+    );
 
     for args in [
         &["theme", "push", ".", "--draft"][..],

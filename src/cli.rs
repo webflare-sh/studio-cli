@@ -78,16 +78,8 @@ pub(crate) enum ThemeCommand {
     },
     /// Print the verified JSON Schema for theme.json
     Schema,
-    /// Start a local theme preview
-    Dev {
-        path: Option<PathBuf>,
-        /// Port to listen on
-        #[arg(long)]
-        port: Option<u16>,
-        /// Host to bind to
-        #[arg(long)]
-        host: Option<String>,
-    },
+    /// Preview a theme offline with live reload
+    Dev(crate::theme::dev::DevOptions),
     /// Upload a theme to Studio
     Push {
         path: Option<PathBuf>,

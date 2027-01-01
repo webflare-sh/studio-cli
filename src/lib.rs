@@ -4,7 +4,7 @@ mod commands;
 mod config;
 pub mod diagnostics;
 pub mod renderer;
-mod theme;
+pub mod theme;
 
 pub use diagnostics::Diagnostic as CliError;
 

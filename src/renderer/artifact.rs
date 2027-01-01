@@ -23,6 +23,8 @@ pub(crate) const CONTENT_API_VERSION: u8 = 4;
 const MANIFEST: &[u8] = include_bytes!("../../embedded/conformance/manifest.json");
 const RENDERER: &[u8] = include_bytes!("../../embedded/conformance/renderer.js");
 const CATEGORIES: &str = include_str!("../../embedded/conformance/error-categories.json");
+pub(super) const PAGES: &str =
+    include_str!("../../embedded/conformance/fixtures/content-v4/pages.json");
 const SCHEMA: &[u8] = include_bytes!("../../embedded/conformance/schemas/theme-manifest-v1.json");
 
 pub(super) type Categories = HashMap<Family, Vec<&'static str>>;
@@ -157,6 +159,11 @@ pub(crate) fn verified_artifact() -> Result<(&'static [u8], Categories), CliErro
     check_file(&mut files, "renderer.js", RENDERER)?;
     check_file(&mut files, "error-categories.json", CATEGORIES.as_bytes())?;
     check_file(&mut files, "schemas/theme-manifest-v1.json", SCHEMA)?;
+    check_file(
+        &mut files,
+        "fixtures/content-v4/pages.json",
+        PAGES.as_bytes(),
+    )?;
     Ok((RENDERER, serde_json::from_str(CATEGORIES).map_err(invalid)?))
 }
 

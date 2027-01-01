@@ -1,6 +1,7 @@
 //! Offline execution of Studio's verified LiquidJS renderer.
 
 pub mod artifact;
+mod preview;
 mod runtime;
 
 use std::collections::BTreeMap;
@@ -11,6 +12,8 @@ use serde_json::Value as Json;
 
 use crate::{CliError, diagnostics::Family};
 pub use artifact::verify_conformance_dir;
+pub(crate) use preview::PreparedPreview;
+pub use preview::{PreviewBundle, PreviewRequest};
 use runtime::Engine;
 pub use runtime::RuntimeLimits;
 
@@ -42,6 +45,20 @@ pub struct BundleEntry {
 pub enum BundleData {
     Text(String),
     Bytes(Vec<u8>),
+}
+
+impl BundleData {
+    pub(crate) fn as_bytes(&self) -> &[u8] {
+        match self {
+            Self::Text(text) => text.as_bytes(),
+            Self::Bytes(bytes) => bytes,
+        }
+    }
+}
+
+fn manifest_source(entries: &[BundleEntry]) -> Option<&str> {
+    let manifest = entries.iter().find(|entry| entry.path == "theme.json")?;
+    std::str::from_utf8(manifest.data.as_bytes()).ok()
 }
 
 pub(crate) struct BundleLimits {
@@ -100,6 +117,15 @@ impl Renderer {
         Ok(Self { engine })
     }
 
+    /// Render a synthetic v4 page against the supplied local bundle.
+    pub fn render_preview(
+        &self,
+        entries: &[BundleEntry],
+        request: &PreviewRequest,
+    ) -> Result<PreviewBundle, CliError> {
+        self.prepare_preview(entries)?.render(request)
+    }
+
     pub fn run_conformance(
         &self,
         inputs: &BTreeMap<String, String>,
@@ -115,7 +141,7 @@ impl Renderer {
                 "Expected exactly the six conformance input files",
             ));
         }
-        self.call("runConformance", |_, run| run.call((inputs,)))
+        self.call("runConformance", None, |_, run| run.call((inputs,)))
     }
 
     pub(crate) fn bundle_limits(&self) -> Result<BundleLimits, CliError> {
@@ -143,17 +169,23 @@ impl Renderer {
     // Keep validated manifests in QuickJS's JSON representation for compatibility
     // checks. Rounding a range bound or step in Rust can change the accepted values.
     pub(crate) fn parse_theme_manifest_raw(&self, json: &str) -> Result<String, CliError> {
-        self.call_raw("parseThemeManifest", |_, parse| parse.call((json,)))
+        self.call_raw("parseThemeManifest", Some(json), |_, parse| {
+            parse.call((json,))
+        })
     }
 
     pub(crate) fn validated_bundle_manifest(
         &self,
         entries: &[BundleEntry],
     ) -> Result<String, CliError> {
-        self.call_raw("validateThemeBundle", |ctx, validate| {
-            let report: Object = validate.call((bundle_files(ctx, entries)?,))?;
-            report.get("manifest")
-        })
+        self.call_raw(
+            "validateThemeBundle",
+            manifest_source(entries),
+            |ctx, validate| {
+                let report: Object = validate.call((bundle_files(ctx, entries)?,))?;
+                report.get("manifest")
+            },
+        )
     }
 
     /// Keep the original entry order, duplicate paths, source text and binary bytes.
@@ -174,31 +206,37 @@ impl Renderer {
         entries: &[BundleEntry],
         previous: Option<&str>,
     ) -> Result<T, CliError> {
-        self.call("validateThemeBundle", |ctx, validate| {
-            let files = bundle_files(ctx, entries)?;
-            let options = Object::new(ctx.clone())?;
-            if let Some(previous) = previous {
-                options.set("previous", ctx.json_parse(previous)?)?;
-            }
-            validate.call((files, options))
-        })
+        self.call(
+            "validateThemeBundle",
+            manifest_source(entries),
+            |ctx, validate| {
+                let files = bundle_files(ctx, entries)?;
+                let options = Object::new(ctx.clone())?;
+                if let Some(previous) = previous {
+                    options.set("previous", ctx.json_parse(previous)?)?;
+                }
+                validate.call((files, options))
+            },
+        )
     }
 
     fn call<T: DeserializeOwned>(
         &self,
         method: &str,
+        manifest: Option<&str>,
         invoke: impl for<'js> FnOnce(&Ctx<'js>, Function<'js>) -> rquickjs::Result<Value<'js>>,
     ) -> Result<T, CliError> {
-        let json = self.call_raw(method, invoke)?;
+        let json = self.call_raw(method, manifest, invoke)?;
         serde_json::from_str(&json).map_err(json_error)
     }
 
     fn call_raw(
         &self,
         method: &str,
+        manifest: Option<&str>,
         invoke: impl for<'js> FnOnce(&Ctx<'js>, Function<'js>) -> rquickjs::Result<Value<'js>>,
     ) -> Result<String, CliError> {
-        self.engine.execute(|ctx| {
+        self.engine.execute_with_manifest(manifest, |ctx| {
             let api: Object = ctx.globals().get("Webflare")?;
             let result = invoke(ctx, api.get(method)?)?;
             ctx.json_stringify(result)?
