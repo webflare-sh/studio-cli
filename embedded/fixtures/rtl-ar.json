@@ -1,0 +1,306 @@
+{
+  "locale": "ar",
+  "description": "Arabic copy, right-to-left layout and language alternates",
+  "snapshot": {
+    "tenant": {
+      "id": "1",
+      "slug": "garden",
+      "host": "garden.test",
+      "canonicalOrigin": "https://garden.test",
+      "revision": "1",
+      "locale": "ar",
+      "defaultLocale": "en",
+      "publishedLocales": [
+        "en",
+        "de",
+        "ar"
+      ],
+      "isStaging": false
+    },
+    "theme": {
+      "id": 1,
+      "key": "garden",
+      "ownership": "system",
+      "selectionVersion": 1,
+      "preview": false,
+      "release": {
+        "id": 2,
+        "version": "1.1.0",
+        "digest": "74a20e49e3e14dd23ae81e89aa1bbc29f7ac32f722c08232061281c7ae3162f1"
+      }
+    },
+    "site": {
+      "locale": "ar",
+      "defaultLocale": "en",
+      "settings": {
+        "siteName": "الحدائق المفتوحة",
+        "privacyUrl": "/ar#privacy"
+      },
+      "navigation": [
+        {
+          "label": "استوديو الحدائق",
+          "href": "/ar"
+        },
+        {
+          "label": "حدائقنا",
+          "href": "/ar/gardens"
+        },
+        {
+          "label": "الأرشيف",
+          "href": "/ar/archive"
+        }
+      ],
+      "footer": {
+        "text": "الحدائق المفتوحة",
+        "links": [
+          {
+            "label": "استكشف الحدائق",
+            "href": "/ar/gardens"
+          }
+        ]
+      },
+      "consent": {
+        "title": "ملفات تعريف الارتباط",
+        "description": "اختر الملفات التي تسمح بها.",
+        "privacyUrl": "/ar#privacy",
+        "acceptLabel": "قبول الكل",
+        "rejectLabel": "رفض الكل",
+        "settingsLabel": "إعدادات ملفات تعريف الارتباط",
+        "saveLabel": "حفظ التفضيلات",
+        "essentialLabel": "ضرورية",
+        "analytics": {
+          "label": "التحليلات",
+          "description": "إحصاء زيارات دليل الحديقة."
+        }
+      },
+      "themeSettings": {},
+      "branding": {
+        "primary": "#196556",
+        "accent": "#a65109",
+        "colorMode": "dark"
+      }
+    },
+    "page": {
+      "title": "حدائقنا",
+      "path": "/ar/gardens",
+      "alternates": {
+        "en": "/gardens",
+        "de": "/de/gardens",
+        "ar": "/ar/gardens"
+      },
+      "sections": [
+        {
+          "width": "large",
+          "spacing": "regular",
+          "blocks": [
+            {
+              "blockType": "hero",
+              "heading": "حدائقنا",
+              "intro": "من الرسم الأول إلى الزهرة الأولى.",
+              "slots": {
+                "content": [
+                  {
+                    "blockType": "cta",
+                    "link": {
+                      "label": "استكشف الحدائق",
+                      "href": "/ar/archive"
+                    }
+                  }
+                ],
+                "media": [
+                  {
+                    "blockType": "image",
+                    "src": "/media/garden/w960",
+                    "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                    "alt": "تلال عند الفجر",
+                    "width": 960,
+                    "height": 640
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "width": "regular",
+          "spacing": "compact",
+          "anchor": "visit",
+          "colorMode": "dark",
+          "blocks": [
+            {
+              "blockType": "columns",
+              "slots": {
+                "left": [
+                  {
+                    "blockType": "image",
+                    "src": "/media/garden/w960",
+                    "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                    "alt": "تلال عند الفجر",
+                    "width": 960,
+                    "height": 640
+                  },
+                  {
+                    "blockType": "richText",
+                    "paragraphs": [
+                      "حدائقنا"
+                    ],
+                    "content": [
+                      {
+                        "type": "p",
+                        "runs": [
+                          {
+                            "text": "حدائقنا",
+                            "href": "/ar/gardens",
+                            "bold": true
+                          },
+                          {
+                            "text": " < & > ",
+                            "italic": true
+                          },
+                          {
+                            "text": "🌱"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "right": [
+                  {
+                    "blockType": "form",
+                    "title": "خطط لزيارة",
+                    "formId": "7",
+                    "fields": [
+                      {
+                        "type": "text",
+                        "name": "name",
+                        "label": "الاسم",
+                        "required": true
+                      },
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "البريد الإلكتروني",
+                        "required": true
+                      }
+                    ],
+                    "controls": [
+                      {
+                        "type": "text",
+                        "name": "name",
+                        "label": "الاسم",
+                        "required": true
+                      },
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "البريد الإلكتروني",
+                        "required": true
+                      },
+                      {
+                        "type": "select",
+                        "name": "season",
+                        "label": "الموسم",
+                        "required": true,
+                        "options": [
+                          {
+                            "value": "spring",
+                            "label": "الربيع"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "textarea",
+                        "name": "message",
+                        "label": "الرسالة",
+                        "required": false
+                      },
+                      {
+                        "type": "checkbox",
+                        "name": "updates",
+                        "label": "الأخبار",
+                        "required": false
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "ui": {
+      "locale": "ar",
+      "direction": "rtl",
+      "nativeName": "العربية",
+      "defaultLocale": "en",
+      "homeUrl": "/ar",
+      "alternates": [
+        {
+          "locale": "en",
+          "direction": "ltr",
+          "nativeName": "English",
+          "href": "/gardens"
+        },
+        {
+          "locale": "de",
+          "direction": "ltr",
+          "nativeName": "Deutsch",
+          "href": "/de/gardens"
+        },
+        {
+          "locale": "ar",
+          "direction": "rtl",
+          "nativeName": "العربية",
+          "href": "/ar/gardens"
+        }
+      ],
+      "copy": {
+        "top": "أعلى الصفحة",
+        "privacy": "سياسة الخصوصية",
+        "close": "إغلاق",
+        "choose": "اختر",
+        "privacyLabel": "أوافق على سياسة الخصوصية.",
+        "submitLabel": "إرسال",
+        "successMessage": "شكرًا على رسالتك.",
+        "sending": "جارٍ الإرسال",
+        "invalid": "تحقق من الحقول المحددة.",
+        "retry": "انتظر دقيقة.",
+        "failure": "تعذر الإرسال. تحقق من اختبار الأمان.",
+        "javascript": "فعّل JavaScript لإجراء اختبار الأمان.",
+        "title": "ملفات تعريف الارتباط",
+        "description": "اختر الملفات التي تسمح بها.",
+        "acceptLabel": "قبول الكل",
+        "rejectLabel": "رفض الكل",
+        "settingsLabel": "إعدادات ملفات تعريف الارتباط",
+        "saveLabel": "حفظ التفضيلات",
+        "essentialLabel": "ضرورية",
+        "analytics": "التحليلات",
+        "marketing": "التسويق",
+        "languageLabel": "اللغة",
+        "menuLabel": "القائمة",
+        "mainNavLabel": "القائمة الرئيسية",
+        "footerNavLabel": "تذييل الصفحة",
+        "skipToContent": "تخطَّ إلى المحتوى",
+        "formUnavailable": "هذا النموذج غير متاح مؤقتًا."
+      }
+    }
+  },
+  "media": [
+    "/media/garden/w960",
+    "/media/garden/w480"
+  ],
+  "overrides": {
+    "tagline": {
+      "en": "A garden to share",
+      "de": "Ein Garten für alle",
+      "ar": "حديقة للجميع"
+    },
+    "caption": {
+      "en": "A garden to share",
+      "de": "Ein Garten für alle",
+      "ar": "حديقة للجميع"
+    }
+  }
+}

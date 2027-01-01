@@ -104,7 +104,7 @@
     } else if (!/^\/(de|ar)(\/(gardens|archive))?$|^\/(gardens|archive)$/.test(url.pathname)) {
       continue
     }
-    for (const key of ['preset', 'mode']) {
+    for (const key of ['scenario', 'preset', 'mode']) {
       if (query.has(key)) url.searchParams.set(key, query.get(key))
     }
     link.href = url

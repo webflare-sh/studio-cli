@@ -1,0 +1,420 @@
+{
+  "locale": "en",
+  "description": "Three local forms, mock Turnstile and consent preferences with analytics",
+  "pages": {
+    "en": {
+      "title": "Visit the garden",
+      "sections": [
+        {
+          "width": "regular",
+          "spacing": "regular",
+          "anchor": "visit",
+          "blocks": [
+            {
+              "blockType": "form",
+              "title": "Plan a visit",
+              "formId": "7",
+              "fields": [
+                {
+                  "type": "text",
+                  "name": "name",
+                  "label": "Name",
+                  "required": true
+                },
+                {
+                  "type": "email",
+                  "name": "email",
+                  "label": "Email",
+                  "required": true
+                }
+              ],
+              "controls": [
+                {
+                  "type": "text",
+                  "name": "name",
+                  "label": "Name",
+                  "required": true
+                },
+                {
+                  "type": "email",
+                  "name": "email",
+                  "label": "Email",
+                  "required": true
+                },
+                {
+                  "type": "select",
+                  "name": "season",
+                  "label": "Season",
+                  "required": true,
+                  "options": [
+                    {
+                      "value": "spring",
+                      "label": "Spring"
+                    },
+                    {
+                      "value": "summer",
+                      "label": "Summer"
+                    }
+                  ]
+                },
+                {
+                  "type": "textarea",
+                  "name": "message",
+                  "label": "Message",
+                  "required": false
+                },
+                {
+                  "type": "checkbox",
+                  "name": "updates",
+                  "label": "Updates",
+                  "required": false
+                }
+              ],
+              "turnstileSiteKey": "offline-mock"
+            }
+          ]
+        },
+        {
+          "width": "large",
+          "spacing": "regular",
+          "anchor": "groups",
+          "blocks": [
+            {
+              "blockType": "columns",
+              "slots": {
+                "left": [
+                  {
+                    "blockType": "form",
+                    "formId": "8",
+                    "turnstileSiteKey": "offline-mock",
+                    "title": "Garden bulletin",
+                    "fields": [
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "Email",
+                        "required": true
+                      }
+                    ],
+                    "controls": [
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "Email",
+                        "required": true
+                      }
+                    ],
+                    "submitLabel": "Subscribe",
+                    "successMessage": "Subscription preview complete."
+                  }
+                ],
+                "right": [
+                  {
+                    "blockType": "form",
+                    "formId": "9",
+                    "turnstileSiteKey": "offline-mock",
+                    "title": "Walking group",
+                    "fields": [
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "Email",
+                        "required": true
+                      }
+                    ],
+                    "controls": [
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "Email",
+                        "required": true
+                      }
+                    ],
+                    "submitLabel": "Join a walk",
+                    "successMessage": "Walk request received."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "de": {
+      "title": "Gartenbesuch",
+      "sections": [
+        {
+          "width": "regular",
+          "spacing": "regular",
+          "anchor": "visit",
+          "blocks": [
+            {
+              "blockType": "form",
+              "title": "Besichtigung vereinbaren",
+              "formId": "7",
+              "fields": [
+                {
+                  "type": "text",
+                  "name": "name",
+                  "label": "Name",
+                  "required": true
+                },
+                {
+                  "type": "email",
+                  "name": "email",
+                  "label": "E-Mail-Adresse",
+                  "required": true
+                }
+              ],
+              "controls": [
+                {
+                  "type": "text",
+                  "name": "name",
+                  "label": "Name",
+                  "required": true
+                },
+                {
+                  "type": "email",
+                  "name": "email",
+                  "label": "E-Mail-Adresse",
+                  "required": true
+                },
+                {
+                  "type": "select",
+                  "name": "season",
+                  "label": "Jahreszeit",
+                  "required": true,
+                  "options": [
+                    {
+                      "value": "spring",
+                      "label": "Frühling"
+                    },
+                    {
+                      "value": "summer",
+                      "label": "Sommer"
+                    }
+                  ]
+                },
+                {
+                  "type": "textarea",
+                  "name": "message",
+                  "label": "Nachricht",
+                  "required": false
+                },
+                {
+                  "type": "checkbox",
+                  "name": "updates",
+                  "label": "Neuigkeiten",
+                  "required": false
+                }
+              ],
+              "turnstileSiteKey": "offline-mock"
+            }
+          ]
+        },
+        {
+          "width": "large",
+          "spacing": "regular",
+          "anchor": "groups",
+          "blocks": [
+            {
+              "blockType": "columns",
+              "slots": {
+                "left": [
+                  {
+                    "blockType": "form",
+                    "formId": "8",
+                    "turnstileSiteKey": "offline-mock",
+                    "title": "Gartenpost",
+                    "fields": [
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "E-Mail-Adresse",
+                        "required": true
+                      }
+                    ],
+                    "controls": [
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "E-Mail-Adresse",
+                        "required": true
+                      }
+                    ],
+                    "submitLabel": "Abonnieren",
+                    "successMessage": "Vorschau abgeschlossen."
+                  }
+                ],
+                "right": [
+                  {
+                    "blockType": "form",
+                    "formId": "9",
+                    "turnstileSiteKey": "offline-mock",
+                    "title": "Wandergruppe",
+                    "fields": [
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "E-Mail-Adresse",
+                        "required": true
+                      }
+                    ],
+                    "controls": [
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "E-Mail-Adresse",
+                        "required": true
+                      }
+                    ],
+                    "submitLabel": "Mitwandern",
+                    "successMessage": "Anfrage erhalten."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "ar": {
+      "title": "زيارة الحديقة",
+      "sections": [
+        {
+          "width": "regular",
+          "spacing": "regular",
+          "anchor": "visit",
+          "blocks": [
+            {
+              "blockType": "form",
+              "title": "خطط لزيارة",
+              "formId": "7",
+              "fields": [
+                {
+                  "type": "text",
+                  "name": "name",
+                  "label": "الاسم",
+                  "required": true
+                },
+                {
+                  "type": "email",
+                  "name": "email",
+                  "label": "البريد الإلكتروني",
+                  "required": true
+                }
+              ],
+              "controls": [
+                {
+                  "type": "text",
+                  "name": "name",
+                  "label": "الاسم",
+                  "required": true
+                },
+                {
+                  "type": "email",
+                  "name": "email",
+                  "label": "البريد الإلكتروني",
+                  "required": true
+                },
+                {
+                  "type": "select",
+                  "name": "season",
+                  "label": "الموسم",
+                  "required": true,
+                  "options": [
+                    {
+                      "value": "spring",
+                      "label": "الربيع"
+                    },
+                    {
+                      "value": "summer",
+                      "label": "الصيف"
+                    }
+                  ]
+                },
+                {
+                  "type": "textarea",
+                  "name": "message",
+                  "label": "الرسالة",
+                  "required": false
+                },
+                {
+                  "type": "checkbox",
+                  "name": "updates",
+                  "label": "الأخبار",
+                  "required": false
+                }
+              ],
+              "turnstileSiteKey": "offline-mock"
+            }
+          ]
+        },
+        {
+          "width": "large",
+          "spacing": "regular",
+          "anchor": "groups",
+          "blocks": [
+            {
+              "blockType": "columns",
+              "slots": {
+                "left": [
+                  {
+                    "blockType": "form",
+                    "formId": "8",
+                    "turnstileSiteKey": "offline-mock",
+                    "title": "نشرة الحديقة",
+                    "fields": [
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "البريد الإلكتروني",
+                        "required": true
+                      }
+                    ],
+                    "controls": [
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "البريد الإلكتروني",
+                        "required": true
+                      }
+                    ],
+                    "submitLabel": "اشترك",
+                    "successMessage": "اكتملت المعاينة."
+                  }
+                ],
+                "right": [
+                  {
+                    "blockType": "form",
+                    "formId": "9",
+                    "turnstileSiteKey": "offline-mock",
+                    "title": "مجموعة المشي",
+                    "fields": [
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "البريد الإلكتروني",
+                        "required": true
+                      }
+                    ],
+                    "controls": [
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "البريد الإلكتروني",
+                        "required": true
+                      }
+                    ],
+                    "submitLabel": "انضم إلى جولة",
+                    "successMessage": "تم استلام الطلب."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

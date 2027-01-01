@@ -1,0 +1,312 @@
+{
+  "locale": "de",
+  "description": "German settings, navigation, form controls and language alternates",
+  "snapshot": {
+    "tenant": {
+      "id": "1",
+      "slug": "garden",
+      "host": "garden.test",
+      "canonicalOrigin": "https://garden.test",
+      "revision": "1",
+      "locale": "de",
+      "defaultLocale": "en",
+      "publishedLocales": [
+        "en",
+        "de",
+        "ar"
+      ],
+      "isStaging": false
+    },
+    "theme": {
+      "id": 1,
+      "key": "garden",
+      "ownership": "system",
+      "selectionVersion": 1,
+      "preview": false,
+      "release": {
+        "id": 2,
+        "version": "1.1.0",
+        "digest": "74a20e49e3e14dd23ae81e89aa1bbc29f7ac32f722c08232061281c7ae3162f1"
+      }
+    },
+    "site": {
+      "locale": "de",
+      "defaultLocale": "en",
+      "settings": {
+        "siteName": "Offene Gärten",
+        "privacyUrl": "/de#privacy"
+      },
+      "navigation": [
+        {
+          "label": "Gartenatelier",
+          "href": "/de"
+        },
+        {
+          "label": "Gartenprojekte",
+          "href": "/de/gardens"
+        },
+        {
+          "label": "Projektarchiv",
+          "href": "/de/archive"
+        }
+      ],
+      "footer": {
+        "text": "Offene Gärten",
+        "links": [
+          {
+            "label": "Gartenplanung und Landschaftsgestaltung entdecken",
+            "href": "/de/gardens"
+          }
+        ]
+      },
+      "consent": {
+        "title": "Cookies",
+        "description": "Wählen Sie, welche Cookies Sie zulassen.",
+        "privacyUrl": "/de#privacy",
+        "acceptLabel": "Alle akzeptieren",
+        "rejectLabel": "Alle ablehnen",
+        "settingsLabel": "Cookie-Einstellungen",
+        "saveLabel": "Auswahl speichern",
+        "essentialLabel": "Erforderlich",
+        "analytics": {
+          "label": "Statistik",
+          "description": "Besuche im Gartenführer zählen."
+        }
+      },
+      "themeSettings": {},
+      "branding": {
+        "primary": "#196556",
+        "accent": "#a65109",
+        "colorMode": "light"
+      }
+    },
+    "page": {
+      "title": "Gartenprojekte",
+      "path": "/de/gardens",
+      "alternates": {
+        "en": "/gardens",
+        "de": "/de/gardens",
+        "ar": "/ar/gardens"
+      },
+      "sections": [
+        {
+          "width": "large",
+          "spacing": "regular",
+          "blocks": [
+            {
+              "blockType": "hero",
+              "heading": "Gärten für jede Jahreszeit",
+              "intro": "Von der ersten Skizze bis zur ersten Blüte.",
+              "slots": {
+                "content": [
+                  {
+                    "blockType": "richText",
+                    "paragraphs": [
+                      "Gartenprojekte"
+                    ]
+                  },
+                  {
+                    "blockType": "cta",
+                    "link": {
+                      "label": "Gartenplanung und Landschaftsgestaltung entdecken",
+                      "href": "/de/archive"
+                    }
+                  }
+                ],
+                "media": [
+                  {
+                    "blockType": "image",
+                    "src": "/media/garden/w960",
+                    "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                    "alt": "Hügel im Morgenlicht",
+                    "width": 960,
+                    "height": 640
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "width": "regular",
+          "spacing": "compact",
+          "anchor": "visit",
+          "colorMode": "dark",
+          "blocks": [
+            {
+              "blockType": "columns",
+              "slots": {
+                "left": [
+                  {
+                    "blockType": "image",
+                    "src": "/media/garden/w960",
+                    "srcSet": "/media/garden/w480 480w, /media/garden/w960 960w",
+                    "alt": "Hügel im Morgenlicht",
+                    "width": 960,
+                    "height": 640
+                  },
+                  {
+                    "blockType": "richText",
+                    "paragraphs": [
+                      "Gartenprojekte"
+                    ],
+                    "content": [
+                      {
+                        "type": "p",
+                        "runs": [
+                          {
+                            "text": "Gartenprojekte",
+                            "href": "/de/gardens",
+                            "bold": true
+                          },
+                          {
+                            "text": " < & > ",
+                            "italic": true
+                          },
+                          {
+                            "text": "🌱"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "right": [
+                  {
+                    "blockType": "form",
+                    "title": "Besichtigung vereinbaren",
+                    "formId": "7",
+                    "fields": [
+                      {
+                        "type": "text",
+                        "name": "name",
+                        "label": "Name",
+                        "required": true
+                      },
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "E-Mail-Adresse",
+                        "required": true
+                      }
+                    ],
+                    "controls": [
+                      {
+                        "type": "text",
+                        "name": "name",
+                        "label": "Name",
+                        "required": true
+                      },
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "E-Mail-Adresse",
+                        "required": true
+                      },
+                      {
+                        "type": "select",
+                        "name": "season",
+                        "label": "Jahreszeit",
+                        "required": true,
+                        "options": [
+                          {
+                            "value": "spring",
+                            "label": "Frühling"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "textarea",
+                        "name": "message",
+                        "label": "Nachricht",
+                        "required": false
+                      },
+                      {
+                        "type": "checkbox",
+                        "name": "updates",
+                        "label": "Neuigkeiten",
+                        "required": false
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "ui": {
+      "locale": "de",
+      "direction": "ltr",
+      "nativeName": "Deutsch",
+      "defaultLocale": "en",
+      "homeUrl": "/de",
+      "alternates": [
+        {
+          "locale": "en",
+          "direction": "ltr",
+          "nativeName": "English",
+          "href": "/gardens"
+        },
+        {
+          "locale": "de",
+          "direction": "ltr",
+          "nativeName": "Deutsch",
+          "href": "/de/gardens"
+        },
+        {
+          "locale": "ar",
+          "direction": "rtl",
+          "nativeName": "العربية",
+          "href": "/ar/gardens"
+        }
+      ],
+      "copy": {
+        "top": "Nach oben",
+        "privacy": "Datenschutzerklärung",
+        "close": "Schließen",
+        "choose": "Auswählen",
+        "privacyLabel": "Ich stimme der Datenschutzerklärung zu.",
+        "submitLabel": "Senden",
+        "successMessage": "Vielen Dank für Ihre Nachricht.",
+        "sending": "Wird gesendet",
+        "invalid": "Bitte prüfen Sie die markierten Felder.",
+        "retry": "Bitte warten Sie eine Minute.",
+        "failure": "Senden fehlgeschlagen. Prüfen Sie die Sicherheitsabfrage.",
+        "javascript": "Aktivieren Sie JavaScript für die Sicherheitsabfrage.",
+        "title": "Cookies",
+        "description": "Wählen Sie, welche Cookies Sie zulassen.",
+        "acceptLabel": "Alle akzeptieren",
+        "rejectLabel": "Alle ablehnen",
+        "settingsLabel": "Cookie-Einstellungen",
+        "saveLabel": "Auswahl speichern",
+        "essentialLabel": "Erforderlich",
+        "analytics": "Analyse",
+        "marketing": "Marketing",
+        "languageLabel": "Sprache",
+        "menuLabel": "Menü",
+        "mainNavLabel": "Hauptmenü",
+        "footerNavLabel": "Fußzeile",
+        "skipToContent": "Zum Inhalt springen",
+        "formUnavailable": "Dieses Formular ist vorübergehend nicht verfügbar."
+      }
+    }
+  },
+  "media": [
+    "/media/garden/w960",
+    "/media/garden/w480"
+  ],
+  "overrides": {
+    "tagline": {
+      "en": "A garden to share",
+      "de": "Ein Garten für alle",
+      "ar": "حديقة للجميع"
+    },
+    "caption": {
+      "en": "A garden to share",
+      "de": "Ein Garten für alle",
+      "ar": "حديقة للجميع"
+    }
+  }
+}

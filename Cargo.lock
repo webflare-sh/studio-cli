@@ -629,6 +629,7 @@ version = "0.1.0"
 dependencies = [
  "base64",
  "clap",
+ "percent-encoding",
  "rquickjs",
  "rustls-native-certs",
  "serde",

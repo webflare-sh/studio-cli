@@ -14,6 +14,7 @@ readme = "README.md"
 [dependencies]
 base64 = "0.23"
 clap = { version = "4.5", features = ["derive"] }
+percent-encoding = "2"
 rquickjs = { version = "0.9", features = ["array-buffer"] }
 rustls-native-certs = "0.8"
 serde = { version = "1", features = ["derive"] }

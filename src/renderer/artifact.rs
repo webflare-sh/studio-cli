@@ -23,8 +23,7 @@ pub(crate) const CONTENT_API_VERSION: u8 = 4;
 const MANIFEST: &[u8] = include_bytes!("../../embedded/conformance/manifest.json");
 const RENDERER: &[u8] = include_bytes!("../../embedded/conformance/renderer.js");
 const CATEGORIES: &str = include_str!("../../embedded/conformance/error-categories.json");
-pub(super) const PAGES: &str =
-    include_str!("../../embedded/conformance/fixtures/content-v4/pages.json");
+const PAGES: &str = include_str!("../../embedded/conformance/fixtures/content-v4/pages.json");
 const SCHEMA: &[u8] = include_bytes!("../../embedded/conformance/schemas/theme-manifest-v1.json");
 
 pub(super) type Categories = HashMap<Family, Vec<&'static str>>;

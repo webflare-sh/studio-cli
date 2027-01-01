@@ -1,4 +1,5 @@
 # The embedded manifests hash exact bytes on every platform.
 embedded/conformance/** -text
 embedded/starter/** -text
+embedded/fixtures/** -text
 scripts/*.sh text eol=lf

@@ -1,6 +1,7 @@
 //! Offline execution of Studio's verified LiquidJS renderer.
 
 pub mod artifact;
+pub mod fixtures;
 mod preview;
 mod runtime;
 
