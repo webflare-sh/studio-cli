@@ -227,9 +227,15 @@ fn event(stream: &mut BufReader<TcpStream>, expected: &str) -> Value {
 #[test]
 fn cli_previews_embedded_pages_and_serves_only_validated_assets_offline() {
     let theme = Theme::new();
+    let mut command = Command::new(env!("CARGO_BIN_EXE_webflare-studio"));
+    command.env_clear();
+    // Winsock requires SystemRoot to load mswsock.dll on Windows.
+    #[cfg(windows)]
+    if let Some(root) = std::env::var_os("SystemRoot") {
+        command.env("SystemRoot", root);
+    }
     let mut process = Process(
-        Command::new(env!("CARGO_BIN_EXE_webflare-studio"))
-            .env_clear()
+        command
             .current_dir(&theme.0)
             .args([
                 "theme",
