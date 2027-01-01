@@ -1,0 +1,192 @@
+use std::fmt;
+use std::io::{self, Write};
+
+use serde::Serialize;
+use serde_json::json;
+
+const SCHEMA_VERSION: u8 = 1;
+const NOT_IMPLEMENTED: &str = "not-implemented";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum ExitCode {
+    Success = 0,
+    Internal = 1,
+    Usage = 2,
+    Validation = 3,
+    Configuration = 4,
+    Remote = 5,
+    NotImplemented = 6,
+}
+
+impl From<ExitCode> for std::process::ExitCode {
+    fn from(code: ExitCode) -> Self {
+        Self::from(code as u8)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Family {
+    Cli,
+    Config,
+    Auth,
+    Manifest,
+    Bundle,
+    Liquid,
+    Render,
+    Css,
+    Settings,
+    Network,
+    Internal,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Diagnostic {
+    pub family: Family,
+    pub code: &'static str,
+    pub message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hint: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub file: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub line: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub column: Option<usize>,
+}
+
+impl Diagnostic {
+    pub fn new(family: Family, code: &'static str, message: impl Into<String>) -> Self {
+        Self {
+            family,
+            code,
+            message: message.into(),
+            hint: None,
+            file: None,
+            line: None,
+            column: None,
+        }
+    }
+
+    pub fn with_hint(mut self, hint: &'static str) -> Self {
+        self.hint = Some(hint);
+        self
+    }
+
+    pub(crate) fn not_implemented() -> Self {
+        Self::new(
+            Family::Cli,
+            NOT_IMPLEMENTED,
+            "This theme command is not implemented yet.",
+        )
+    }
+
+    pub fn exit_code(&self) -> ExitCode {
+        match self.family {
+            Family::Cli if self.code == NOT_IMPLEMENTED => ExitCode::NotImplemented,
+            Family::Cli => ExitCode::Usage,
+            Family::Config | Family::Auth => ExitCode::Configuration,
+            Family::Manifest
+            | Family::Bundle
+            | Family::Liquid
+            | Family::Render
+            | Family::Css
+            | Family::Settings => ExitCode::Validation,
+            Family::Network => ExitCode::Remote,
+            Family::Internal => ExitCode::Internal,
+        }
+    }
+
+    pub(crate) fn report(&self, json: bool) -> ExitCode {
+        let mut stderr = io::stderr().lock();
+        if json {
+            let response = json!({"schemaVersion": SCHEMA_VERSION, "ok": false, "error": self});
+            let _ = writeln!(stderr, "{response}");
+        } else {
+            let _ = writeln!(stderr, "{self}");
+        }
+        self.exit_code()
+    }
+}
+
+impl fmt::Display for Diagnostic {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if let Some(file) = &self.file {
+            write!(f, "{file}")?;
+            if let Some(line) = self.line {
+                write!(f, ":{line}")?;
+                if let Some(column) = self.column {
+                    write!(f, ":{column}")?;
+                }
+            }
+            write!(f, ": ")?;
+        }
+        write!(f, "error: {}", self.message)?;
+        if let Some(hint) = self.hint {
+            write!(f, "\nhint: {hint}")?;
+        }
+        Ok(())
+    }
+}
+
+impl std::error::Error for Diagnostic {}
+
+pub(crate) fn success(data: impl Serialize + fmt::Display, json: bool) -> Result<(), Diagnostic> {
+    let mut stdout = io::stdout().lock();
+    if json {
+        let response = json!({"schemaVersion": SCHEMA_VERSION, "ok": true, "data": data});
+        writeln!(stdout, "{response}")
+    } else {
+        writeln!(stdout, "{data}")
+    }
+    .map_err(|error| Diagnostic::new(Family::Internal, "write-output", error.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exit_codes_match_the_cli_contract() {
+        assert_eq!(ExitCode::Success as u8, 0);
+        for (family, expected) in [
+            (Family::Internal, 1),
+            (Family::Cli, 2),
+            (Family::Manifest, 3),
+            (Family::Bundle, 3),
+            (Family::Liquid, 3),
+            (Family::Render, 3),
+            (Family::Css, 3),
+            (Family::Settings, 3),
+            (Family::Config, 4),
+            (Family::Auth, 4),
+            (Family::Network, 5),
+        ] {
+            let diagnostic = Diagnostic::new(family, "test", "test");
+            assert_eq!(diagnostic.exit_code() as u8, expected, "{family:?}");
+        }
+        assert_eq!(Diagnostic::not_implemented().exit_code() as u8, 6);
+    }
+
+    #[test]
+    fn locations_are_optional() {
+        let mut diagnostic = Diagnostic::new(Family::Liquid, "syntax", "Unexpected tag");
+        assert_eq!(
+            json!(diagnostic),
+            json!({
+                "family": "liquid", "code": "syntax", "message": "Unexpected tag"
+            })
+        );
+        diagnostic.file = Some("theme.liquid".into());
+        diagnostic.line = Some(2);
+        diagnostic.column = Some(5);
+        assert_eq!(
+            json!(diagnostic),
+            json!({
+                "family": "liquid", "code": "syntax", "message": "Unexpected tag",
+                "file": "theme.liquid", "line": 2, "column": 5
+            })
+        );
+    }
+}
