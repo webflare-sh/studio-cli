@@ -1,0 +1,32 @@
+body { margin: 0 }
+[hidden] { display: none !important }
+:where([data-wf-shell], [data-color-mode]) {
+  background: var(--wf-surface);
+  color: var(--wf-text);
+  font-family: var(--wf-font-body);
+}
+:where([data-wf-shell] img, [data-wf-shell] svg) { max-width: 100%; height: auto }
+:where([data-wf-shell] a) { color: var(--wf-action) }
+:where([data-wf-form]) { display: grid; gap: .75rem; max-width: 28rem }
+:where([data-wf-form] input:not([type=checkbox]), [data-wf-form] textarea, [data-wf-form] select) {
+  display: block; width: 100%; box-sizing: border-box; padding: .5rem; font: inherit;
+}
+:where([data-wf-form] button) {
+  background: var(--wf-action); color: var(--wf-on-action); padding: .75rem; border: 0;
+}
+[data-wf-consent], [data-wf-language] {
+  background: #fff; color: #172437; padding: 1rem; font: 1rem/1.5 system-ui;
+}
+[data-wf-consent] {
+  position: fixed; inset: auto 1rem 1rem; margin-inline: auto; width: fit-content;
+  max-width: calc(100% - 4rem); border-radius: .75rem; box-shadow: 0 2px 24px #17243740;
+}
+[data-wf-consent] button { margin-inline-start: .5rem; padding: .4rem .75rem; font: inherit }
+[data-wf-language] a { margin-inline-end: 1rem }
+[data-wf-dev-error] {
+  position: fixed; inset: 0; z-index: 2147483647; overflow: auto;
+  padding: clamp(1rem, 5vw, 4rem); background: #15181ef5; color: #fff;
+  font: 1rem/1.6 system-ui;
+}
+[data-wf-dev-error] h1 { font-size: 1.4rem; color: #ff9985 }
+[data-wf-dev-error] pre { white-space: pre-wrap; overflow-wrap: anywhere }

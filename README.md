@@ -1,8 +1,8 @@
 # Webflare Studio CLI
 
 `webflare-studio` is a standalone Rust CLI for Webflare Studio Liquid themes.
-This release supports help, version reporting, `info`, `theme validate` and
-`theme schema`. The remaining theme commands check arguments and any required
+This release supports help, version reporting, `info`, `theme validate`,
+`theme schema` and `theme dev`. The remaining commands check arguments and any required
 configuration, then return `not-implemented` (exit 6).
 
 ## Build and install
@@ -44,10 +44,55 @@ Global options can appear before or after a subcommand.
 | `theme init` | Offline | `--dir <DIR>` `--name <NAME>` `--template <TEMPLATE>` `--no-input` `--force` |
 | `theme validate` | Offline | `[PATH]` `[--previous <PATH>]` `[--json]` |
 | `theme schema` | Offline | Prints the JSON Schema for `theme.json` |
-| `theme dev` | Offline | `[PATH]` `--host <HOST>` `--port <PORT>` |
+| `theme dev` | Offline | `[PATH]` `[--host <HOST>]` `[--port <PORT>]` `[--locale <LOCALE>]` `[--preset <KEY>]` `[--mode <MODE>]` |
 | `theme push` | Remote | `[PATH]` `--draft` `--promote` |
 | `theme versions` | Remote | `--theme <KEY>` |
 | `theme preview`, `theme promote`, `theme rollback`, `theme deprecate` | Remote | `--release <ID>` (required) |
+
+## Preview a theme with live reload
+
+Run `webflare-studio theme dev` from the directory containing `theme.json`,
+or pass a theme directory. Open the printed URL in a browser. The default is
+`http://127.0.0.1:4173/`. Use `--port 0` to choose an available port. The server
+accepts only loopback IP addresses or `localhost` for `--host`. Press Ctrl+C to stop.
+
+```sh
+webflare-studio theme dev
+webflare-studio theme dev ./garden --locale de --mode dark
+webflare-studio theme dev ./garden --port 0 --preset sky
+```
+
+The embedded LiquidJS renderer runs in QuickJS using the verified Content API v4
+sample pages. Preview works offline with no credentials, separate runtime or
+checkout of this repository. The CLI applies the same bundle checks as
+`theme validate`, generates token CSS and compiles the theme's stylesheets.
+
+Change the preview in one tab by adding query parameters to `/`. For example,
+`/?locale=ar&mode=light` previews the Arabic page with right-to-left layout.
+
+| Flag | Query parameter | Values and defaults |
+| --- | --- | --- |
+| `--locale` | `locale` | `en` (default), `de` or `ar` |
+| `--preset` | `preset` | A key from the theme's `presets` array, such as `sky` if declared. Defaults to the theme's settings without a preset. |
+| `--mode` | `mode` | `light` or `dark`. Defaults to the resolved `colorMode` setting, then the sample page's branding. |
+
+Save a stylesheet to replace the compiled CSS without losing form entries or
+scroll position. Editing Liquid, assets or `theme.json` (including settings and
+presets) reloads the page. A validation or rendering failure shows the diagnostic
+family, code, message and available source location in the browser. Save a fix
+to reload the preview automatically.
+
+The preview includes a language disclosure, a dismissible consent banner and
+local form feedback. Submissions never leave the browser and consent choices
+are temporary. On small screens the script connects a header's
+`[data-menu-toggle]` button to its `[data-menu-panel]`. Sample images use a
+local placeholder. The sample pages cover one page per locale.
+
+The browser loads `/__wf_dev/tokens.css`, `/__wf_dev/theme.css` and the
+`/__wf_dev/events` event stream from the local server. Liquid asset references
+resolve under `/themes/dev/`. Only validated theme images and fonts are served
+as static files. With `--json`, the startup message includes the bound URL in
+`data.url`. The server keeps running until stopped.
 
 ## Validate a theme
 

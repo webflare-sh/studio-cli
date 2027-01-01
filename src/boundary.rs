@@ -14,7 +14,7 @@ impl Command {
                 ThemeCommand::Init { .. }
                 | ThemeCommand::Validate { .. }
                 | ThemeCommand::Schema
-                | ThemeCommand::Dev { .. } => CommandBoundary::Offline,
+                | ThemeCommand::Dev(_) => CommandBoundary::Offline,
                 ThemeCommand::Push { .. }
                 | ThemeCommand::Versions { .. }
                 | ThemeCommand::Preview(_)

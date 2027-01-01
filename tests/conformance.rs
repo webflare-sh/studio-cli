@@ -141,6 +141,8 @@ fn validation_maps_studio_exceptions() {
         assert!(!error.message.is_empty());
         assert!(error.file.is_some(), "{error:?}");
         let expected = match (case.family, error.code) {
+            (Family::Manifest, "invalid-json") => ("theme.json", Some(1), Some(2)),
+            (Family::Manifest, "duplicate-key") => ("theme.json", Some(1), Some(12)),
             (Family::Manifest, _) => ("theme.json", None, None),
             (Family::Bundle, "duplicate-path") => ("header.liquid", None, None),
             (Family::Css, "unsafe-declaration") => ("demo.css", Some(1), Some(25)),
