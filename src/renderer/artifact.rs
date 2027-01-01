@@ -160,6 +160,12 @@ pub(crate) fn verified_artifact() -> Result<(&'static [u8], Categories), CliErro
     Ok((RENDERER, serde_json::from_str(CATEGORIES).map_err(invalid)?))
 }
 
+/// Return the embedded manifest schema after checking its pinned SHA-256.
+pub fn verified_schema() -> Result<&'static str, CliError> {
+    verified_artifact()?;
+    std::str::from_utf8(SCHEMA).map_err(invalid)
+}
+
 fn check_regular_file(path: &str, metadata: &fs::Metadata) -> Result<(), CliError> {
     if !metadata.is_file() {
         return Err(invalid(format!(

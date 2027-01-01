@@ -103,6 +103,9 @@ impl Diagnostic {
         if json {
             let response = json!({"schemaVersion": SCHEMA_VERSION, "ok": false, "error": self});
             let _ = writeln!(stderr, "{response}");
+        } else if self.exit_code() == ExitCode::Validation {
+            let family = format!("{:?}", self.family).to_ascii_lowercase();
+            let _ = writeln!(stderr, "{self} [{family}/{}]", self.code);
         } else {
             let _ = writeln!(stderr, "{self}");
         }
@@ -123,6 +126,8 @@ impl fmt::Display for Diagnostic {
             if let Some(rest) = message.strip_prefix(&location) {
                 if let Some(detail) = rest.strip_prefix(':') {
                     message = detail.trim_start();
+                } else if let Some(detail) = rest.strip_prefix(" — ") {
+                    message = detail;
                 } else if rest.starts_with(char::is_whitespace) {
                     message = rest.trim_start();
                 }
@@ -138,15 +143,21 @@ impl fmt::Display for Diagnostic {
 
 impl std::error::Error for Diagnostic {}
 
-pub(crate) fn success(data: impl Serialize + fmt::Display, json: bool) -> Result<(), Diagnostic> {
-    let mut stdout = io::stdout().lock();
+pub(crate) fn success(
+    field: &str,
+    data: impl Serialize + fmt::Display,
+    json: bool,
+) -> Result<(), Diagnostic> {
     if json {
-        let response = json!({"schemaVersion": SCHEMA_VERSION, "ok": true, "data": data});
-        writeln!(stdout, "{response}")
+        write_stdout(json!({"schemaVersion": SCHEMA_VERSION, "ok": true, (field): data}))
     } else {
-        writeln!(stdout, "{data}")
+        write_stdout(data)
     }
-    .map_err(|error| Diagnostic::new(Family::Internal, "write-output", error.to_string()))
+}
+
+pub(crate) fn write_stdout(data: impl fmt::Display) -> Result<(), Diagnostic> {
+    writeln!(io::stdout().lock(), "{data}")
+        .map_err(|error| Diagnostic::new(Family::Internal, "write-output", error.to_string()))
 }
 
 #[cfg(test)]

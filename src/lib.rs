@@ -4,6 +4,7 @@ mod commands;
 mod config;
 pub mod diagnostics;
 pub mod renderer;
+mod theme;
 
 pub use diagnostics::Diagnostic as CliError;
 
@@ -43,7 +44,7 @@ pub fn run() -> ExitCode {
     let result = match parsed {
         Ok(cli) => dispatch(cli),
         Err(error) if error.use_stderr() => Err(usage_error(error, &args)),
-        Err(help) => diagnostics::success(help.to_string().trim_end(), json),
+        Err(help) => diagnostics::success("data", help.to_string().trim_end(), json),
     };
     match result {
         Ok(()) => ExitCode::Success,
@@ -78,6 +79,6 @@ fn dispatch(cli: Cli) -> Result<(), Diagnostic> {
 
     match cli.command {
         Command::Info => commands::info::run(cli.json),
-        Command::Theme { command } => commands::theme::run(command, config),
+        Command::Theme { command } => commands::theme::run(command, config, cli.json),
     }
 }

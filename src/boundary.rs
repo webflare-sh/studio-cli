@@ -13,6 +13,7 @@ impl Command {
             Self::Theme { command } => match command {
                 ThemeCommand::Init { .. }
                 | ThemeCommand::Validate { .. }
+                | ThemeCommand::Schema
                 | ThemeCommand::Dev { .. } => CommandBoundary::Offline,
                 ThemeCommand::Push { .. }
                 | ThemeCommand::Versions { .. }
@@ -38,6 +39,7 @@ mod tests {
             ("info", Offline),
             ("theme init", Offline),
             ("theme validate", Offline),
+            ("theme schema", Offline),
             ("theme dev", Offline),
             ("theme push", Remote),
             ("theme versions", Remote),
