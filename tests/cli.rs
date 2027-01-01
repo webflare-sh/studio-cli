@@ -114,6 +114,17 @@ fn help_and_version_are_available_without_configuration() {
         if args.len() > 2 {
             assert!(help.contains("--release <ID>"));
         }
+        if name == "init" {
+            for flag in [
+                "--dir <PATH>",
+                "--name <NAME>",
+                "--template <TEMPLATE>",
+                "--no-input",
+                "--force",
+            ] {
+                assert!(help.contains(flag), "{help}");
+            }
+        }
     }
     assert!(
         response(&mut cli(&["--json", "--help"]), 0)
@@ -277,17 +288,16 @@ fn url_credentials_and_query_parameters_are_absent_from_usage_errors() {
 #[test]
 fn offline_commands_ignore_remote_settings() {
     let dir = TestDir::new("offline");
-    assert!(run(&mut cli(&["theme", "init"]), 6).contains("not implemented"));
     for args in OFFLINE_THEMES.iter().chain([&["info"].as_slice()]) {
         let mut command = cli(args);
         let status = match *args {
-            ["info"] | ["theme", "schema"] => 0,
+            ["info"] | ["theme", "init" | "schema"] => 0,
             ["theme", "dev"] => {
                 command.arg("missing-theme");
                 3
             }
             ["theme", "validate" | "types"] => 3,
-            _ => 6,
+            _ => panic!("unexpected offline command: {args:?}"),
         };
         run(
             command
@@ -299,27 +309,11 @@ fn offline_commands_ignore_remote_settings() {
             status,
         );
     }
+    assert!(dir.0.join("starter/theme.json").is_file());
 }
 
 #[test]
-fn planned_theme_options_parse() {
-    let args = [
-        "theme",
-        "init",
-        "--dir",
-        "out",
-        "--name",
-        "example",
-        "--template",
-        "base",
-        "--no-input",
-        "--force",
-    ];
-    assert_eq!(
-        response(cli(&args).arg("--json"), 6)["code"],
-        "not-implemented"
-    );
-
+fn versions_accepts_a_theme_key() {
     let error = response(
         &mut cli(&["theme", "versions", "--theme", "example", "--json"]),
         4,

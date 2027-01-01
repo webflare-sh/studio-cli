@@ -5,6 +5,8 @@ mod commands;
 mod config;
 pub mod diagnostics;
 pub mod renderer;
+mod scaffold;
+mod snapshot;
 pub mod theme;
 
 pub use diagnostics::Diagnostic as CliError;

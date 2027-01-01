@@ -1,8 +1,9 @@
 # Webflare Studio CLI
 
 `webflare-studio` is a standalone Rust CLI for Webflare Studio Liquid themes.
-This release supports help, version reporting, `info`, `theme validate`,
-`theme schema`, `theme dev`, `theme types` and draft uploads with `theme push`.
+This release supports help, version reporting, `info`, `theme init`,
+`theme validate`, `theme schema`, `theme dev`, `theme types` and draft uploads
+with `theme push`.
 The remaining theme commands check arguments and any required configuration,
 then return `not-implemented` (exit 6).
 
@@ -42,7 +43,7 @@ Global options can appear before or after a subcommand.
 | Command | Access | Arguments |
 | --- | --- | --- |
 | `info` | Offline | Prints the CLI version and supported contracts |
-| `theme init` | Offline | `--dir <DIR>` `--name <NAME>` `--template <TEMPLATE>` `--no-input` `--force` |
+| `theme init` | Offline | `[--dir <PATH>]` `[--name <NAME>]` `[--template starter]` `[--no-input]` `[--force]` `[--json]` |
 | `theme validate` | Offline | `[PATH]` `[--previous <PATH>]` `[--json]` |
 | `theme schema` | Offline | Prints the JSON Schema for `theme.json` |
 | `theme types` | Offline | `[PATH]` `[--out <FILE>]` |
@@ -50,6 +51,62 @@ Global options can appear before or after a subcommand.
 | `theme push` | Remote, offline with `--dry-run` | `[PATH]` `[--tenant <ID>]` `[--system]` `[--draft]` `[--dry-run]` `[--idempotency-key <KEY>]` |
 | `theme versions` | Remote | `--theme <KEY>` |
 | `theme preview`, `theme promote`, `theme rollback`, `theme deprecate` | Remote | `--release <ID>` (required) |
+
+## Initialize a theme
+
+`webflare-studio theme init` creates an editable project from the embedded
+[Starter at commit `5524148`](https://github.com/webflare-sh/studio-theme-starter/tree/5524148748298d9317c78eb6820c7d48df2a561e).
+It includes all 13 standard block templates and the complete Starter MIT
+`LICENSE`. Initialization runs offline without credentials or a separate
+Starter checkout.
+
+```sh
+webflare-studio theme init --name "Acme Studio" --no-input
+webflare-studio theme validate ./acme-studio
+webflare-studio theme init --dir ./garden --name Garden --template starter --json
+```
+
+By default the CLI writes to `./<derived-key>`. With `--dir` it uses that exact
+directory, creating missing parents. Use `--dir .` for the current directory.
+The only supported template is `starter`, which is also the default.
+
+If you omit `--name`, the CLI prompts in a terminal. Press Enter to accept
+`Starter`. With `--no-input`, `--json` or noninteractive input it uses `Starter`
+without prompting. The trimmed name must fit on one line of up to 80 characters.
+The CLI lowercases runs of ASCII letters and digits and joins them with
+hyphens. The key must start with a letter and contain 2 to 48 characters.
+For example, `Acme Studio` becomes `acme-studio` in `theme.json` and
+the `[data-theme="acme-studio"]` selectors in `theme.css`. The generated
+`README.md` includes the display name and key.
+
+A non-empty destination returns `cli/destination-not-empty` (exit 2) and
+leaves its files untouched. `--force` overwrites matching project files and
+preserves unrelated files, which may affect validation. The CLI refuses
+regular files as destinations and rejects symlinks in destination paths and
+output files even with `--force`. A path such as `missing/..` is refused before
+creating directories. Invalid names and unknown templates exit 2.
+
+The CLI checks the paths before writing and publishes each completed file
+from a temporary file in the same directory. New files require filesystem
+support for hard links. Keep the directory tree stable during initialization.
+Another process could swap a directory between a path check and a write.
+
+### Refresh the embedded Starter
+
+The CLI verifies the pinned manifest digest and every file's SHA-256 before
+writing. The digest covers compact JSON with recursively sorted keys, the
+top-level `digest` omitted and one trailing LF. The snapshot manifest stays
+inside the CLI. The same name and snapshot produce byte-identical project
+files in any directory.
+
+To refresh the snapshot, check out the desired Starter revision and run
+`scripts/sync-starter.sh /path/to/studio-theme-starter` with Git and Python 3.
+Use a checkout separate from `embedded/starter/`. The script reads committed
+files from `HEAD` with Git replacement objects disabled. It checks the full MIT
+license and all 13 standard blocks before staging a complete replacement.
+It prints the full source commit and digest. Verify the commit, review the diff,
+update `STARTER_DIGEST` and any changed file paths in `src/scaffold/mod.rs`,
+then update the example and snapshot tests and run `cargo test --locked`.
 
 ## Preview a theme with live reload
 
@@ -239,6 +296,26 @@ contract versions.
     "manifestVersion": 1,
     "rendererVersion": 1,
     "conformanceDigest": "560db452fff47074bcf96734d596f35c5fa7e6f550194b27d5628826f1b61448"
+  }
+}
+```
+
+`theme init --json` reports the destination and generated identity under
+`init`. `filesCount` includes the license and documentation. `snapshotDigest`
+identifies the verified Starter before the name and key are applied.
+
+```json
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "init": {
+    "dir": "./acme-studio",
+    "template": "starter",
+    "key": "acme-studio",
+    "name": "Acme Studio",
+    "version": "1.0.0",
+    "filesCount": 24,
+    "snapshotDigest": "e89313b1d6d29177e28359985d918dc33ed3d5084494daca513fca3622b0f239"
   }
 }
 ```

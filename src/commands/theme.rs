@@ -10,6 +10,16 @@ pub(crate) fn run(
     json: bool,
 ) -> Result<(), Diagnostic> {
     match command {
+        ThemeCommand::Init {
+            dir,
+            name,
+            template,
+            no_input,
+            force,
+        } => {
+            let report = theme::init(dir, name, template, no_input || json, force)?;
+            diagnostics::success("init", report, json)
+        }
         ThemeCommand::Validate { path, previous } => {
             let report = theme::validate(&path, previous.as_deref())?;
             diagnostics::success("validation", report, json)

@@ -1,15 +1,15 @@
 //! Authentication of the public Studio conformance export.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 #[cfg(unix)]
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 use std::{fmt, fs};
 
-use serde::de::{self, Deserialize, Deserializer, MapAccess, Visitor};
-use serde_json::{Map, Value};
-use sha2::{Digest, Sha256};
+use serde_json::Value;
 
+use crate::snapshot::Manifest;
+pub(crate) use crate::snapshot::sha256;
 use crate::{CliError, diagnostics::Family};
 
 pub const CONFORMANCE_DIGEST: &str =
@@ -28,64 +28,13 @@ pub(super) const PAGES: &str =
 const SCHEMA: &[u8] = include_bytes!("../../embedded/conformance/schemas/theme-manifest-v1.json");
 
 pub(super) type Categories = HashMap<Family, Vec<&'static str>>;
-type Files = BTreeMap<String, String>;
 
 fn invalid(reason: impl fmt::Display) -> CliError {
     CliError::new(Family::Internal, "invalid-conformance", reason.to_string())
 }
 
-pub(crate) fn sha256(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
-}
-
-// Format 1 contains only objects, strings and unsigned integers. Check decoded
-// keys as we parse each object, before serde_json can overwrite a duplicate.
-struct ManifestValue(Value);
-
-impl<'de> Deserialize<'de> for ManifestValue {
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        struct Field;
-        impl<'de> Visitor<'de> for Field {
-            type Value = ManifestValue;
-
-            fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
-                f.write_str("a manifest object, string or version number")
-            }
-
-            fn visit_u64<E>(self, n: u64) -> Result<ManifestValue, E> {
-                Ok(ManifestValue(n.into()))
-            }
-
-            fn visit_str<E>(self, s: &str) -> Result<ManifestValue, E> {
-                Ok(ManifestValue(s.into()))
-            }
-
-            fn visit_map<A: MapAccess<'de>>(
-                self,
-                mut entries: A,
-            ) -> Result<ManifestValue, A::Error> {
-                let mut object = Map::new();
-                while let Some(key) = entries.next_key::<String>()? {
-                    if object.contains_key(&key) {
-                        return Err(de::Error::custom(format!("duplicate manifest key {key}")));
-                    }
-                    object.insert(key, entries.next_value::<ManifestValue>()?.0);
-                }
-                Ok(ManifestValue(Value::Object(object)))
-            }
-        }
-        deserializer.deserialize_any(Field)
-    }
-}
-
-fn verify_manifest(
-    bytes: &[u8],
-    expected_digest: Option<&str>,
-) -> Result<(Files, String), CliError> {
-    let ManifestValue(mut manifest) = serde_json::from_slice(bytes).map_err(invalid)?;
-    let fields = manifest
-        .as_object_mut()
-        .ok_or_else(|| invalid("Expected a manifest object"))?;
+fn verify_manifest(bytes: &[u8], expected_digest: Option<&str>) -> Result<Manifest, CliError> {
+    let manifest = Manifest::verify(bytes, expected_digest, "Conformance").map_err(invalid)?;
     for (field, version) in [
         ("formatVersion", 1),
         ("rendererVersion", RENDERER_VERSION),
@@ -94,76 +43,28 @@ fn verify_manifest(
         ("liquidContractVersion", LIQUID_CONTRACT_VERSION),
         ("contentApiVersion", CONTENT_API_VERSION),
     ] {
-        if fields.get(field).and_then(Value::as_u64) != Some(version.into()) {
+        if manifest.fields.get(field).and_then(Value::as_u64) != Some(version.into()) {
             return Err(invalid(format!("Unsupported conformance {field}")));
         }
     }
 
-    let digest = fields
-        .remove("digest")
-        .ok_or_else(|| invalid("Missing conformance digest"))?;
-    manifest.sort_all_objects();
-    let mut canonical = serde_json::to_vec(&manifest).map_err(invalid)?;
-    canonical.push(b'\n');
-    let computed = sha256(&canonical);
-    if digest != computed || expected_digest.is_some_and(|expected| computed != expected) {
-        return Err(invalid("Conformance manifest digest mismatch"));
-    }
-
-    let files: Files = serde_json::from_value(manifest["files"].take()).map_err(invalid)?;
-    for (path, hash) in &files {
-        if path == "manifest.json" || !safe_path(path) {
-            return Err(invalid(format!("Unsafe conformance path {path}")));
-        }
-        if hash.len() != 64 || !hash.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')) {
-            return Err(invalid(format!("Invalid SHA-256 for {path}")));
-        }
-    }
-    Ok((files, computed))
-}
-
-fn safe_path(path: &str) -> bool {
-    path.split('/').all(|part| {
-        // Windows also treats device names with extensions as devices.
-        let stem = part.split_once('.').map_or(part, |(stem, _)| stem);
-        let reserved = matches!(
-            stem.to_ascii_uppercase().as_bytes(),
-            b"CON"
-                | b"PRN"
-                | b"AUX"
-                | b"NUL"
-                | [b'C', b'O', b'M', b'1'..=b'9']
-                | [b'L', b'P', b'T', b'1'..=b'9']
-        );
-        !reserved
-            && !part.is_empty()
-            && !part.ends_with('.')
-            && part
-                .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b))
-    })
-}
-
-fn check_file(files: &mut Files, path: &str, data: &[u8]) -> Result<(), CliError> {
-    let expected = files
-        .remove(path)
-        .ok_or_else(|| invalid(format!("Unlisted file {path}")))?;
-    if sha256(data) != expected {
-        return Err(invalid(format!("SHA-256 mismatch for {path}")));
-    }
-    Ok(())
+    Ok(manifest)
 }
 
 pub(crate) fn verified_artifact() -> Result<(&'static [u8], Categories), CliError> {
-    let (mut files, _) = verify_manifest(MANIFEST, Some(CONFORMANCE_DIGEST))?;
-    check_file(&mut files, "renderer.js", RENDERER)?;
-    check_file(&mut files, "error-categories.json", CATEGORIES.as_bytes())?;
-    check_file(&mut files, "schemas/theme-manifest-v1.json", SCHEMA)?;
-    check_file(
-        &mut files,
-        "fixtures/content-v4/pages.json",
-        PAGES.as_bytes(),
-    )?;
+    let mut manifest = verify_manifest(MANIFEST, Some(CONFORMANCE_DIGEST))?;
+    manifest
+        .check_file("renderer.js", RENDERER)
+        .map_err(invalid)?;
+    manifest
+        .check_file("error-categories.json", CATEGORIES.as_bytes())
+        .map_err(invalid)?;
+    manifest
+        .check_file("schemas/theme-manifest-v1.json", SCHEMA)
+        .map_err(invalid)?;
+    manifest
+        .check_file("fixtures/content-v4/pages.json", PAGES.as_bytes())
+        .map_err(invalid)?;
     Ok((RENDERER, serde_json::from_str(CATEGORIES).map_err(invalid)?))
 }
 
@@ -203,18 +104,18 @@ pub fn verify_conformance_dir<'a>(
         "manifest.json",
         &fs::symlink_metadata(&manifest).map_err(invalid)?,
     )?;
-    let (mut files, digest) = verify_manifest(
+    let mut manifest = verify_manifest(
         &fs::read(manifest).map_err(invalid)?,
         expected_digest.into(),
     )?;
-    check_directory(dir, "", &mut files)?;
-    if let Some(path) = files.keys().next() {
+    check_directory(dir, "", &mut manifest)?;
+    if let Some(path) = manifest.files.keys().next() {
         return Err(invalid(format!("Missing conformance file {path}")));
     }
-    Ok(digest)
+    Ok(manifest.digest)
 }
 
-fn check_directory(dir: &Path, prefix: &str, files: &mut Files) -> Result<(), CliError> {
+fn check_directory(dir: &Path, prefix: &str, manifest: &mut Manifest) -> Result<(), CliError> {
     for entry in fs::read_dir(dir).map_err(invalid)? {
         let entry = entry.map_err(invalid)?;
         let name = entry
@@ -225,16 +126,18 @@ fn check_directory(dir: &Path, prefix: &str, files: &mut Files) -> Result<(), Cl
         let metadata = entry.metadata().map_err(invalid)?;
         if metadata.is_dir() {
             let child = format!("{path}/");
-            if !files.keys().any(|key| key.starts_with(&child)) {
+            if !manifest.files.keys().any(|key| key.starts_with(&child)) {
                 return Err(invalid(format!("Unexpected conformance directory {path}")));
             }
-            check_directory(&entry.path(), &child, files)?;
+            check_directory(&entry.path(), &child, manifest)?;
         } else if path != "manifest.json" {
             check_regular_file(&path, &metadata)?;
-            if !files.contains_key(&path) {
+            if !manifest.files.contains_key(&path) {
                 return Err(invalid(format!("Unexpected conformance file {path}")));
             }
-            check_file(files, &path, &fs::read(entry.path()).map_err(invalid)?)?;
+            manifest
+                .check_file(&path, &fs::read(entry.path()).map_err(invalid)?)
+                .map_err(invalid)?;
         }
     }
     Ok(())
@@ -291,16 +194,6 @@ mod tests {
         }
     }
 
-    #[test]
-    fn only_safe_relative_file_paths_are_allowed() {
-        for path in [
-            "", "/", "/x", "./x", "x/.", "..", "a/../x", "a//b", "x/", "a\\b", "C:/x", "x\0y",
-            "con.txt", "a/Lpt1",
-        ] {
-            assert!(!safe_path(path), "{path:?}");
-        }
-    }
-
     struct Export(PathBuf);
 
     impl Export {
@@ -309,9 +202,9 @@ mod tests {
                 .join(format!("studio-conformance-{}-{label}", std::process::id()));
             fs::create_dir(&dir).unwrap();
             let export = Self(dir);
-            let (files, _) = verify_manifest(MANIFEST, Some(CONFORMANCE_DIGEST)).unwrap();
+            let manifest = verify_manifest(MANIFEST, Some(CONFORMANCE_DIGEST)).unwrap();
             fs::write(export.0.join("manifest.json"), MANIFEST).unwrap();
-            for file in files.keys() {
+            for file in manifest.files.keys() {
                 let target = export.0.join(file);
                 fs::create_dir_all(target.parent().unwrap()).unwrap();
                 fs::copy(Path::new("embedded/conformance").join(file), target).unwrap();

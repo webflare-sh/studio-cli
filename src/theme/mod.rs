@@ -1,4 +1,5 @@
 pub mod dev;
+mod init;
 mod package;
 pub(crate) mod push;
 pub(crate) mod types;
@@ -15,6 +16,7 @@ use crate::CliError;
 use crate::diagnostics::Family;
 use crate::renderer::{BundleData, BundleEntry, BundleLimits};
 
+pub(crate) use init::init;
 pub(crate) use package::ThemePackage;
 pub(crate) use validate::validate;
 

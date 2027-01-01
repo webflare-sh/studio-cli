@@ -1,3 +1,4 @@
-# The C5 manifest hashes exact bytes on every platform.
+# The embedded manifests hash exact bytes on every platform.
 embedded/conformance/** -text
+embedded/starter/** -text
 scripts/*.sh text eol=lf

@@ -49,21 +49,21 @@ pub(crate) enum Command {
 
 #[derive(Debug, Subcommand)]
 pub(crate) enum ThemeCommand {
-    /// Create a theme locally
+    /// Create a theme offline from the embedded Starter
     Init {
-        /// Destination directory
-        #[arg(long)]
+        /// Exact destination directory [default: ./<derived-key>]
+        #[arg(long, value_name = "PATH")]
         dir: Option<PathBuf>,
-        /// Theme name
+        /// Display name used to derive the theme key [default: Starter]
         #[arg(long)]
         name: Option<String>,
-        /// Starter template
-        #[arg(long)]
-        template: Option<String>,
-        /// Skip interactive prompts
+        /// Embedded theme template
+        #[arg(long, default_value = "starter", value_parser = ["starter"])]
+        template: String,
+        /// Use defaults for missing options without prompting
         #[arg(long)]
         no_input: bool,
-        /// Allow overwriting existing files
+        /// Overwrite matching files in a non-empty directory
         #[arg(long)]
         force: bool,
     },
