@@ -1,6 +1,7 @@
 mod lifecycle;
 mod upload;
 
+use std::fmt;
 use std::num::NonZeroU64;
 use std::time::Duration;
 
@@ -15,6 +16,37 @@ use crate::diagnostics::{Diagnostic, Family};
 
 pub(crate) use lifecycle::{Action, PostError, Preview, Transition, Versions};
 pub(crate) use upload::Release as UploadedRelease;
+
+// Draft uploads preserve the wire format. Lifecycle IDs and cursors must be numeric.
+#[derive(Deserialize, Serialize)]
+#[serde(untagged)]
+pub(crate) enum ReleaseId {
+    Number(u64),
+    Text(String),
+}
+
+impl ReleaseId {
+    // Never use an opaque server-supplied string as a URL component.
+    pub fn number(&self) -> Result<NonZeroU64, Diagnostic> {
+        match self {
+            Self::Number(id) => NonZeroU64::new(*id),
+            Self::Text(id) if !id.starts_with('0') && id.bytes().all(|b| b.is_ascii_digit()) => {
+                id.parse().ok()
+            }
+            Self::Text(_) => None,
+        }
+        .ok_or_else(invalid_response)
+    }
+}
+
+impl fmt::Display for ReleaseId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Number(id) => id.fmt(f),
+            Self::Text(id) => f.write_str(id),
+        }
+    }
+}
 
 enum Operation {
     Upload,
