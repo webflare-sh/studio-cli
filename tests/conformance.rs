@@ -140,7 +140,7 @@ fn validation_maps_studio_exceptions() {
         assert_eq!(error.code, case.code, "{error:?}");
         assert!(!error.message.is_empty());
         assert!(error.file.is_some(), "{error:?}");
-        let expected = match (case.family, error.code) {
+        let expected = match (case.family, error.code.as_str()) {
             (Family::Manifest, "invalid-json") => ("theme.json", Some(1), Some(2)),
             (Family::Manifest, "duplicate-key") => ("theme.json", Some(1), Some(12)),
             (Family::Manifest, _) => ("theme.json", None, None),

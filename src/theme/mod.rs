@@ -1,4 +1,7 @@
 pub mod dev;
+mod package;
+pub(crate) mod push;
+pub(crate) mod types;
 mod validate;
 
 use std::collections::BTreeMap;
@@ -12,6 +15,7 @@ use crate::CliError;
 use crate::diagnostics::Family;
 use crate::renderer::{BundleData, BundleEntry, BundleLimits};
 
+pub(crate) use package::ThemePackage;
 pub(crate) use validate::validate;
 
 const REPOSITORY_DIRS: &[&str] = &[".git", ".github"];
@@ -87,7 +91,7 @@ fn supplied_metadata(path: &Path) -> Result<fs::Metadata, CliError> {
 
 fn bundle_limit(path: &str, detail: &str) -> CliError {
     let mut error = CliError::new(Family::Bundle, "bundle-limit", format!("{path} — {detail}"));
-    error.file = Some(path.to_owned());
+    error.file = Some(path.into());
     error
 }
 

@@ -13,9 +13,13 @@ impl Command {
             Self::Theme { command } => match command {
                 ThemeCommand::Init { .. }
                 | ThemeCommand::Validate { .. }
+                | ThemeCommand::Types { .. }
                 | ThemeCommand::Schema
                 | ThemeCommand::Dev(_) => CommandBoundary::Offline,
-                ThemeCommand::Push { .. }
+                ThemeCommand::Push(args) if args.dry_run || args.promote => {
+                    CommandBoundary::Offline
+                }
+                ThemeCommand::Push(_)
                 | ThemeCommand::Versions { .. }
                 | ThemeCommand::Preview(_)
                 | ThemeCommand::Promote(_)
@@ -40,6 +44,9 @@ mod tests {
             ("theme init", Offline),
             ("theme validate", Offline),
             ("theme schema", Offline),
+            ("theme types", Offline),
+            ("theme push --dry-run", Offline),
+            ("theme push --promote", Offline),
             ("theme dev", Offline),
             ("theme push", Remote),
             ("theme versions", Remote),

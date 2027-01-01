@@ -1,95 +1,19 @@
-use std::collections::BTreeMap;
-use std::path::PathBuf;
-use std::process::Command;
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::{env, fs};
+mod common;
 
+use std::fs;
+use std::process::Command;
+
+use common::{Theme, cli, run, sources};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use webflare_studio::renderer::{BundleData, BundleEntry, Renderer, RuntimeLimits, artifact};
 
-struct Theme(PathBuf);
-
 impl Theme {
-    fn empty() -> Self {
-        static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let temp = env::temp_dir();
-        // The system temp directory itself can have a symlinked ancestor (e.g. /var).
-        #[cfg(unix)]
-        let temp = temp.canonicalize().unwrap();
-        let path = temp.join(format!(
-            "studio-validate-{}-{}",
-            std::process::id(),
-            NEXT.fetch_add(1, Ordering::Relaxed)
-        ));
-        fs::create_dir(&path).unwrap();
-        Self(path)
-    }
-
-    fn fixture(name: &str) -> Self {
-        let themes: BTreeMap<String, BTreeMap<String, String>> = serde_json::from_str(
-            include_str!("../embedded/conformance/fixtures/content-v4/bundles.json"),
-        )
-        .unwrap();
-        let theme = Self::empty();
-        for (path, text) in &themes[name] {
-            theme.write(path, text);
-        }
-        theme
-    }
-
-    fn write(&self, path: &str, data: impl AsRef<[u8]>) {
-        let file = self.0.join(path);
-        fs::create_dir_all(file.parent().unwrap()).unwrap();
-        fs::write(file, data).unwrap();
-    }
-
     fn sized_file(&self, path: &str, bytes: u64) {
         fs::File::create(self.0.join(path))
             .unwrap()
             .set_len(bytes)
             .unwrap();
-    }
-
-    fn manifest(&self) -> Value {
-        serde_json::from_slice(&fs::read(self.0.join("theme.json")).unwrap()).unwrap()
-    }
-
-    fn validate(&self) -> Command {
-        let mut command = cli("validate");
-        command.arg(&self.0);
-        command
-    }
-}
-
-impl Drop for Theme {
-    fn drop(&mut self) {
-        fs::remove_dir_all(&self.0).unwrap();
-    }
-}
-
-fn cli(subcommand: &str) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_webflare-studio"));
-    command.env_clear().args(["theme", subcommand]);
-    command
-}
-
-#[track_caller]
-fn run(command: &mut Command, status: i32) -> String {
-    let output = command.output().unwrap();
-    let stdout = String::from_utf8(output.stdout).unwrap();
-    let stderr = String::from_utf8(output.stderr).unwrap();
-    assert_eq!(
-        output.status.code(),
-        Some(status),
-        "{command:?} {stdout}{stderr}"
-    );
-    if status == 0 {
-        assert!(stderr.is_empty(), "{stderr}");
-        stdout
-    } else {
-        assert!(stdout.is_empty(), "{stdout}");
-        stderr
     }
 }
 
@@ -155,16 +79,7 @@ fn fallback_and_custom_templates_report_sorted_blocks_and_fixture_peaks_offline(
         ),
     ] {
         let theme = Theme::fixture(name);
-        let contents = || {
-            fs::read_dir(&theme.0)
-                .unwrap()
-                .map(|entry| {
-                    let entry = entry.unwrap();
-                    (entry.file_name(), fs::read(entry.path()).unwrap())
-                })
-                .collect::<BTreeMap<_, _>>()
-        };
-        let before = contents();
+        let before = sources(&theme);
         let report = response(cli("validate").current_dir(&theme.0), 0);
         assert_eq!(
             report,
@@ -202,7 +117,7 @@ fn fallback_and_custom_templates_report_sorted_blocks_and_fixture_peaks_offline(
         ] {
             assert!(human.contains(&expected), "{human}");
         }
-        assert_eq!(contents(), before);
+        assert_eq!(sources(&theme), before);
     }
 }
 

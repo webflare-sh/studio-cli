@@ -1,13 +1,13 @@
 use std::fmt;
 use std::path::Path;
 
-use serde::{Deserialize, Serialize, de::IgnoredAny};
+use serde::{Deserialize, Serialize};
 
 use super::{check_manifest_size, read_bundle, read_entry, supplied_metadata, unsafe_path};
 use crate::CliError;
-use crate::renderer::{BundleData, BundleLimits, Renderer, RuntimeLimits};
+use crate::renderer::{BundleData, BundleEntry, BundleLimits, Renderer, RuntimeLimits};
 
-fn previous_manifest(
+pub(super) fn validated_manifest(
     renderer: &Renderer,
     path: &Path,
     limits: &BundleLimits,
@@ -28,24 +28,34 @@ fn previous_manifest(
 }
 
 pub(crate) fn validate(path: &Path, previous: Option<&Path>) -> Result<Validation, CliError> {
+    let (report, _) = validate_theme(path, previous)?;
+    Ok(report.summary())
+}
+
+// Keep the original bytes with the report. Packaging must never reopen files
+// after QuickJS has validated them.
+pub(super) fn validate_theme(
+    path: &Path,
+    previous: Option<&Path>,
+) -> Result<(BundleReport, Vec<BundleEntry>), CliError> {
     let renderer = Renderer::new(RuntimeLimits::default())?;
     let limits = renderer.bundle_limits()?;
     let previous = previous
-        .map(|path| previous_manifest(&renderer, path, &limits))
+        .map(|path| validated_manifest(&renderer, path, &limits))
         .transpose()?;
     if !supplied_metadata(path)?.is_dir() {
         return Err(unsafe_path(path, "Expected a theme directory"));
     }
-    let report: BundleReport =
-        renderer.validate_with_previous(&read_bundle(path, &limits)?, previous.as_deref())?;
-    Ok(report.summary())
+    let entries = read_bundle(path, &limits)?;
+    let report = renderer.validate_with_previous(&entries, previous.as_deref())?;
+    Ok((report, entries))
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct BundleReport {
-    manifest: Manifest,
-    files: Vec<IgnoredAny>,
+pub(super) struct BundleReport {
+    pub manifest: Manifest,
+    pub files: Vec<ValidatedFile>,
     bytes: u64,
     stylesheet_bytes: u64,
     template_blocks: Vec<String>,
@@ -53,12 +63,18 @@ struct BundleReport {
     fixtures: Vec<Fixture>,
 }
 
+#[derive(Deserialize)]
+pub(super) struct ValidatedFile {
+    pub path: String,
+    pub kind: String,
+}
+
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Manifest {
-    key: String,
+pub(super) struct Manifest {
+    pub key: String,
     name: String,
-    version: String,
+    pub version: String,
     schema_version: u64,
     manifest_version: u8,
     theme_api_version: u8,

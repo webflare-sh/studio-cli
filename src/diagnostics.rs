@@ -44,12 +44,12 @@ pub enum Family {
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct Diagnostic {
     pub family: Family,
-    pub code: &'static str,
+    pub code: String,
     pub message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hint: Option<&'static str>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub file: Option<String>,
+    pub file: Option<Box<str>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub line: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -57,10 +57,10 @@ pub struct Diagnostic {
 }
 
 impl Diagnostic {
-    pub fn new(family: Family, code: &'static str, message: impl Into<String>) -> Self {
+    pub fn new(family: Family, code: impl Into<String>, message: impl Into<String>) -> Self {
         Self {
             family,
-            code,
+            code: code.into(),
             message: message.into(),
             hint: None,
             file: None,
@@ -120,7 +120,7 @@ impl fmt::Display for Diagnostic {
             let location = match (self.line, self.column) {
                 (Some(line), Some(column)) => format!("{file}:{line}:{column}"),
                 (Some(line), None) => format!("{file}:{line}"),
-                (None, _) => file.clone(),
+                (None, _) => file.to_string(),
             };
             write!(f, "{location}: ")?;
             if let Some(rest) = message.strip_prefix(&location) {
