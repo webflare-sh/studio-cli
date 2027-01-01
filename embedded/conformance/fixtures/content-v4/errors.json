@@ -1,0 +1,1691 @@
+[
+  {
+    "family": "manifest",
+    "code": "invalid-json",
+    "files": [
+      [
+        "theme.json",
+        "{"
+      ]
+    ]
+  },
+  {
+    "family": "manifest",
+    "code": "duplicate-key",
+    "files": [
+      [
+        "theme.json",
+        "{\"key\":\"a\",\"k\\u0065y\":\"b\"}"
+      ]
+    ]
+  },
+  {
+    "family": "manifest",
+    "code": "manifest-limit",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"},\"assets\":[\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\",\"image.png\"]}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "manifest",
+    "code": "unsupported-version",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":3,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "manifest",
+    "code": "unsupported-runtime",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"script\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "manifest",
+    "code": "unknown-field",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"},\"entry\":\"index.js\"}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "manifest",
+    "code": "invalid-manifest",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"latest\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "manifest",
+    "code": "invalid-manifest",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"},\"settingsSchema\":[{\"type\":\"color\",\"id\":\"ink\",\"label\":{\"en\":\"Ink\"},\"default\":\"red\"}]}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "manifest",
+    "code": "incompatible-settings",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ],
+    "previous": {
+      "manifestVersion": 1,
+      "themeApiVersion": 1,
+      "contentApiVersion": 4,
+      "liquidContractVersion": 1,
+      "key": "demo",
+      "name": "Demo",
+      "version": "1.0.0",
+      "schemaVersion": 1,
+      "runtime": "template",
+      "templates": {
+        "shell": "shell.liquid",
+        "header": "header.liquid",
+        "footer": "footer.liquid"
+      },
+      "settingsSchema": [
+        {
+          "type": "group",
+          "id": "appearance",
+          "label": {
+            "en": "Appearance"
+          },
+          "fields": [
+            {
+              "type": "color",
+              "id": "ink",
+              "label": {
+                "en": "Ink"
+              },
+              "token": "--wf-primary",
+              "default": "#215346"
+            },
+            {
+              "type": "range",
+              "id": "gap",
+              "label": {
+                "en": "Gap"
+              },
+              "min": 0,
+              "max": 8,
+              "step": 0.5,
+              "unit": "rem",
+              "css": true,
+              "default": 1
+            },
+            {
+              "type": "toggle",
+              "id": "showName",
+              "label": {
+                "en": "Show name"
+              },
+              "default": true
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": {
+            "en": "Caption"
+          },
+          "localized": true
+        },
+        {
+          "type": "text",
+          "id": "note",
+          "label": {
+            "en": "Note"
+          },
+          "localized": true,
+          "default": {
+            "en": "Open",
+            "de": "Offen"
+          }
+        },
+        {
+          "type": "link",
+          "id": "more",
+          "label": {
+            "en": "More"
+          },
+          "default": {
+            "kind": "anchor",
+            "href": "#top"
+          }
+        },
+        {
+          "type": "image",
+          "id": "logo",
+          "label": {
+            "en": "Logo"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "family": "bundle",
+    "code": "invalid-path",
+    "files": [
+      [
+        "../header.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "bundle",
+    "code": "duplicate-path",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ],
+      [
+        "header.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "bundle",
+    "code": "undeclared-file",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ],
+      [
+        "extra.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "bundle",
+    "code": "missing-file",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"},\"assets\":[\"missing.png\"]}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "bundle",
+    "code": "bundle-limit",
+    "files": [
+      [
+        "0.liquid",
+        ""
+      ],
+      [
+        "1.liquid",
+        ""
+      ],
+      [
+        "2.liquid",
+        ""
+      ],
+      [
+        "3.liquid",
+        ""
+      ],
+      [
+        "4.liquid",
+        ""
+      ],
+      [
+        "5.liquid",
+        ""
+      ],
+      [
+        "6.liquid",
+        ""
+      ],
+      [
+        "7.liquid",
+        ""
+      ],
+      [
+        "8.liquid",
+        ""
+      ],
+      [
+        "9.liquid",
+        ""
+      ],
+      [
+        "10.liquid",
+        ""
+      ],
+      [
+        "11.liquid",
+        ""
+      ],
+      [
+        "12.liquid",
+        ""
+      ],
+      [
+        "13.liquid",
+        ""
+      ],
+      [
+        "14.liquid",
+        ""
+      ],
+      [
+        "15.liquid",
+        ""
+      ],
+      [
+        "16.liquid",
+        ""
+      ],
+      [
+        "17.liquid",
+        ""
+      ],
+      [
+        "18.liquid",
+        ""
+      ],
+      [
+        "19.liquid",
+        ""
+      ],
+      [
+        "20.liquid",
+        ""
+      ],
+      [
+        "21.liquid",
+        ""
+      ],
+      [
+        "22.liquid",
+        ""
+      ],
+      [
+        "23.liquid",
+        ""
+      ],
+      [
+        "24.liquid",
+        ""
+      ],
+      [
+        "25.liquid",
+        ""
+      ],
+      [
+        "26.liquid",
+        ""
+      ],
+      [
+        "27.liquid",
+        ""
+      ],
+      [
+        "28.liquid",
+        ""
+      ],
+      [
+        "29.liquid",
+        ""
+      ],
+      [
+        "30.liquid",
+        ""
+      ],
+      [
+        "31.liquid",
+        ""
+      ],
+      [
+        "32.liquid",
+        ""
+      ],
+      [
+        "33.liquid",
+        ""
+      ],
+      [
+        "34.liquid",
+        ""
+      ],
+      [
+        "35.liquid",
+        ""
+      ],
+      [
+        "36.liquid",
+        ""
+      ],
+      [
+        "37.liquid",
+        ""
+      ],
+      [
+        "38.liquid",
+        ""
+      ],
+      [
+        "39.liquid",
+        ""
+      ],
+      [
+        "40.liquid",
+        ""
+      ],
+      [
+        "41.liquid",
+        ""
+      ],
+      [
+        "42.liquid",
+        ""
+      ],
+      [
+        "43.liquid",
+        ""
+      ],
+      [
+        "44.liquid",
+        ""
+      ],
+      [
+        "45.liquid",
+        ""
+      ],
+      [
+        "46.liquid",
+        ""
+      ],
+      [
+        "47.liquid",
+        ""
+      ],
+      [
+        "48.liquid",
+        ""
+      ],
+      [
+        "49.liquid",
+        ""
+      ],
+      [
+        "50.liquid",
+        ""
+      ],
+      [
+        "51.liquid",
+        ""
+      ],
+      [
+        "52.liquid",
+        ""
+      ],
+      [
+        "53.liquid",
+        ""
+      ],
+      [
+        "54.liquid",
+        ""
+      ],
+      [
+        "55.liquid",
+        ""
+      ],
+      [
+        "56.liquid",
+        ""
+      ],
+      [
+        "57.liquid",
+        ""
+      ],
+      [
+        "58.liquid",
+        ""
+      ],
+      [
+        "59.liquid",
+        ""
+      ],
+      [
+        "60.liquid",
+        ""
+      ],
+      [
+        "61.liquid",
+        ""
+      ],
+      [
+        "62.liquid",
+        ""
+      ],
+      [
+        "63.liquid",
+        ""
+      ],
+      [
+        "64.liquid",
+        ""
+      ],
+      [
+        "65.liquid",
+        ""
+      ],
+      [
+        "66.liquid",
+        ""
+      ],
+      [
+        "67.liquid",
+        ""
+      ],
+      [
+        "68.liquid",
+        ""
+      ],
+      [
+        "69.liquid",
+        ""
+      ],
+      [
+        "70.liquid",
+        ""
+      ],
+      [
+        "71.liquid",
+        ""
+      ],
+      [
+        "72.liquid",
+        ""
+      ],
+      [
+        "73.liquid",
+        ""
+      ],
+      [
+        "74.liquid",
+        ""
+      ],
+      [
+        "75.liquid",
+        ""
+      ],
+      [
+        "76.liquid",
+        ""
+      ],
+      [
+        "77.liquid",
+        ""
+      ],
+      [
+        "78.liquid",
+        ""
+      ],
+      [
+        "79.liquid",
+        ""
+      ],
+      [
+        "80.liquid",
+        ""
+      ],
+      [
+        "81.liquid",
+        ""
+      ],
+      [
+        "82.liquid",
+        ""
+      ],
+      [
+        "83.liquid",
+        ""
+      ],
+      [
+        "84.liquid",
+        ""
+      ],
+      [
+        "85.liquid",
+        ""
+      ],
+      [
+        "86.liquid",
+        ""
+      ],
+      [
+        "87.liquid",
+        ""
+      ],
+      [
+        "88.liquid",
+        ""
+      ],
+      [
+        "89.liquid",
+        ""
+      ],
+      [
+        "90.liquid",
+        ""
+      ],
+      [
+        "91.liquid",
+        ""
+      ],
+      [
+        "92.liquid",
+        ""
+      ],
+      [
+        "93.liquid",
+        ""
+      ],
+      [
+        "94.liquid",
+        ""
+      ],
+      [
+        "95.liquid",
+        ""
+      ],
+      [
+        "96.liquid",
+        ""
+      ],
+      [
+        "97.liquid",
+        ""
+      ],
+      [
+        "98.liquid",
+        ""
+      ],
+      [
+        "99.liquid",
+        ""
+      ],
+      [
+        "100.liquid",
+        ""
+      ],
+      [
+        "101.liquid",
+        ""
+      ],
+      [
+        "102.liquid",
+        ""
+      ],
+      [
+        "103.liquid",
+        ""
+      ],
+      [
+        "104.liquid",
+        ""
+      ],
+      [
+        "105.liquid",
+        ""
+      ],
+      [
+        "106.liquid",
+        ""
+      ],
+      [
+        "107.liquid",
+        ""
+      ],
+      [
+        "108.liquid",
+        ""
+      ],
+      [
+        "109.liquid",
+        ""
+      ],
+      [
+        "110.liquid",
+        ""
+      ],
+      [
+        "111.liquid",
+        ""
+      ],
+      [
+        "112.liquid",
+        ""
+      ],
+      [
+        "113.liquid",
+        ""
+      ],
+      [
+        "114.liquid",
+        ""
+      ],
+      [
+        "115.liquid",
+        ""
+      ],
+      [
+        "116.liquid",
+        ""
+      ],
+      [
+        "117.liquid",
+        ""
+      ],
+      [
+        "118.liquid",
+        ""
+      ],
+      [
+        "119.liquid",
+        ""
+      ],
+      [
+        "120.liquid",
+        ""
+      ],
+      [
+        "121.liquid",
+        ""
+      ],
+      [
+        "122.liquid",
+        ""
+      ],
+      [
+        "123.liquid",
+        ""
+      ],
+      [
+        "124.liquid",
+        ""
+      ],
+      [
+        "125.liquid",
+        ""
+      ],
+      [
+        "126.liquid",
+        ""
+      ],
+      [
+        "127.liquid",
+        ""
+      ],
+      [
+        "128.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "bundle",
+    "code": "invalid-source",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        [
+          255
+        ]
+      ]
+    ]
+  },
+  {
+    "family": "bundle",
+    "code": "invalid-raster",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"},\"assets\":[\"bad.png\"]}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ],
+      [
+        "bad.png",
+        [
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "family": "bundle",
+    "code": "invalid-font",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"},\"fonts\":[{\"family\":\"Leaf\",\"path\":\"bad.woff2\"}]}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ],
+      [
+        "bad.woff2",
+        [
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "family": "liquid",
+    "code": "invalid-syntax",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "{% if true %}"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "liquid",
+    "code": "unknown-tag",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "{% include \"footer\" %}"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "liquid",
+    "code": "unknown-filter",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "{{ page.title | raw }}"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "liquid",
+    "code": "invalid-partial",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "{% render page.title %}"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "liquid",
+    "code": "missing-partial",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "{% render \"absent\" %}"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "liquid",
+    "code": "partial-cycle",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\",\"partials\":{\"p\":\"p.liquid\"}}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ],
+      [
+        "p.liquid",
+        "{% render \"p\" %}"
+      ]
+    ]
+  },
+  {
+    "family": "liquid",
+    "code": "partial-depth",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\",\"partials\":{\"p0\":\"partials/p0.liquid\",\"p1\":\"partials/p1.liquid\",\"p2\":\"partials/p2.liquid\",\"p3\":\"partials/p3.liquid\",\"p4\":\"partials/p4.liquid\",\"p5\":\"partials/p5.liquid\",\"p6\":\"partials/p6.liquid\",\"p7\":\"partials/p7.liquid\",\"p8\":\"partials/p8.liquid\",\"p9\":\"partials/p9.liquid\",\"p10\":\"partials/p10.liquid\",\"p11\":\"partials/p11.liquid\",\"p12\":\"partials/p12.liquid\",\"p13\":\"partials/p13.liquid\",\"p14\":\"partials/p14.liquid\",\"p15\":\"partials/p15.liquid\",\"p16\":\"partials/p16.liquid\",\"p17\":\"partials/p17.liquid\"}}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ],
+      [
+        "partials/p0.liquid",
+        ""
+      ],
+      [
+        "partials/p1.liquid",
+        "{% render \"p0\" %}"
+      ],
+      [
+        "partials/p2.liquid",
+        "{% render \"p1\" %}"
+      ],
+      [
+        "partials/p3.liquid",
+        "{% render \"p2\" %}"
+      ],
+      [
+        "partials/p4.liquid",
+        "{% render \"p3\" %}"
+      ],
+      [
+        "partials/p5.liquid",
+        "{% render \"p4\" %}"
+      ],
+      [
+        "partials/p6.liquid",
+        "{% render \"p5\" %}"
+      ],
+      [
+        "partials/p7.liquid",
+        "{% render \"p6\" %}"
+      ],
+      [
+        "partials/p8.liquid",
+        "{% render \"p7\" %}"
+      ],
+      [
+        "partials/p9.liquid",
+        "{% render \"p8\" %}"
+      ],
+      [
+        "partials/p10.liquid",
+        "{% render \"p9\" %}"
+      ],
+      [
+        "partials/p11.liquid",
+        "{% render \"p10\" %}"
+      ],
+      [
+        "partials/p12.liquid",
+        "{% render \"p11\" %}"
+      ],
+      [
+        "partials/p13.liquid",
+        "{% render \"p12\" %}"
+      ],
+      [
+        "partials/p14.liquid",
+        "{% render \"p13\" %}"
+      ],
+      [
+        "partials/p15.liquid",
+        "{% render \"p14\" %}"
+      ],
+      [
+        "partials/p16.liquid",
+        "{% render \"p15\" %}"
+      ],
+      [
+        "partials/p17.liquid",
+        "{% render \"p16\" %}"
+      ]
+    ]
+  },
+  {
+    "family": "liquid",
+    "code": "control-depth",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "liquid",
+    "code": "undefined-variable",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "{{ settings.absent }}"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "liquid",
+    "code": "loop-limit",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "{% for n in (1..10001) %}{% endfor %}"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "liquid",
+    "code": "node-limit",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "{% for n in (1..10000) %}{{ nil }}{{ nil }}{{ nil }}{{ nil }}{{ nil }}{{ nil }}{% endfor %}"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "liquid",
+    "code": "output-limit",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "{% assign x = \"12345678\" %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{% assign x = x | append: x %}{{ x }}"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "render",
+    "code": "node-limit",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "{% for n in (1..10000) %}<br><br><br><br><br><br>{% endfor %}"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "render",
+    "code": "output-limit",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "{% for n in (1..1024) %}>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>{% endfor %}"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "render",
+    "code": "malformed-html",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "<p>Broken</div>"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "render",
+    "code": "unsafe-element",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "<script></script>"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "render",
+    "code": "unsafe-attribute",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "<p onclick=\"run()\">Click</p>"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "render",
+    "code": "unsafe-url",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "<a href=\"/garden\">Garden</a>"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "render",
+    "code": "unsafe-url",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "<img src=\"/media/unknown/w960\" alt=\"\">"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "render",
+    "code": "unsafe-svg",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "<svg><circle onload=\"run()\"/></svg>"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "render",
+    "code": "forged-marker",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "<span title=\"<!--wf-->\"></span>"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "render",
+    "code": "invalid-structure",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "render",
+    "code": "invalid-nesting",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "<div><li>Row</li></div>"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "render",
+    "code": "depth-limit",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"}}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        "<div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div>"
+      ],
+      [
+        "footer.liquid",
+        ""
+      ]
+    ]
+  },
+  {
+    "family": "css",
+    "code": "invalid-syntax",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"},\"stylesheets\":[\"demo.css\"]}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ],
+      [
+        "demo.css",
+        "[data-theme=\"demo\"] p { color red }"
+      ]
+    ]
+  },
+  {
+    "family": "css",
+    "code": "unsafe-at-rule",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"},\"stylesheets\":[\"demo.css\"]}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ],
+      [
+        "demo.css",
+        "@import \"global.css\";"
+      ]
+    ]
+  },
+  {
+    "family": "css",
+    "code": "unsafe-selector",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"},\"stylesheets\":[\"demo.css\"]}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ],
+      [
+        "demo.css",
+        "body { color: red }"
+      ]
+    ]
+  },
+  {
+    "family": "css",
+    "code": "unsafe-declaration",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"},\"stylesheets\":[\"demo.css\"]}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ],
+      [
+        "demo.css",
+        "[data-theme=\"demo\"] p { color: 2px }"
+      ]
+    ]
+  },
+  {
+    "family": "css",
+    "code": "css-limit",
+    "files": [
+      [
+        "theme.json",
+        "{\"manifestVersion\":1,\"themeApiVersion\":1,\"contentApiVersion\":4,\"liquidContractVersion\":1,\"key\":\"demo\",\"name\":\"Demo\",\"version\":\"1.0.0\",\"schemaVersion\":1,\"runtime\":\"template\",\"templates\":{\"shell\":\"shell.liquid\",\"header\":\"header.liquid\",\"footer\":\"footer.liquid\"},\"stylesheets\":[\"demo.css\"]}"
+      ],
+      [
+        "shell.liquid",
+        "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}"
+      ],
+      [
+        "header.liquid",
+        ""
+      ],
+      [
+        "footer.liquid",
+        ""
+      ],
+      [
+        "demo.css",
+        "[data-theme=\"demo\"] .xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx { color: red }"
+      ]
+    ]
+  }
+]

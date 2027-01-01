@@ -1,0 +1,192 @@
+{
+  "defaults": {
+    "settings": {
+      "ink": "#215346",
+      "gap": 1,
+      "showName": true,
+      "caption": null,
+      "note": "Open",
+      "more": {
+        "kind": "anchor",
+        "href": "#top"
+      },
+      "logo": null
+    },
+    "diagnostics": []
+  },
+  "en": {
+    "settings": {
+      "ink": null,
+      "gap": 0,
+      "showName": false,
+      "caption": "Seeds & \"soil\"",
+      "note": null,
+      "more": null,
+      "logo": null
+    },
+    "diagnostics": []
+  },
+  "de": {
+    "settings": {
+      "ink": "#215346",
+      "gap": 1,
+      "showName": true,
+      "caption": "Open garden",
+      "note": "Offen",
+      "more": {
+        "kind": "page",
+        "href": "/de/archive"
+      },
+      "logo": {
+        "src": "/media/garden/w480",
+        "srcSet": null,
+        "width": 480,
+        "height": 320,
+        "alt": "Seedling"
+      }
+    },
+    "diagnostics": []
+  },
+  "ar": {
+    "settings": {
+      "ink": "#ffeebb",
+      "gap": 0.5,
+      "showName": true,
+      "caption": "أهلاً",
+      "note": "",
+      "more": {
+        "kind": "anchor",
+        "href": "#top"
+      },
+      "logo": null
+    },
+    "diagnostics": []
+  },
+  "germanDefault": {
+    "settings": {
+      "ink": "#215346",
+      "gap": 1,
+      "showName": true,
+      "caption": "Garten",
+      "note": "Open",
+      "more": {
+        "kind": "anchor",
+        "href": "#top"
+      },
+      "logo": null
+    },
+    "diagnostics": []
+  },
+  "clearTranslation": {
+    "settings": {
+      "ink": "#215346",
+      "gap": 1,
+      "showName": true,
+      "caption": null,
+      "note": null,
+      "more": {
+        "kind": "anchor",
+        "href": "#top"
+      },
+      "logo": null
+    },
+    "diagnostics": []
+  },
+  "unavailable": {
+    "settings": {
+      "ink": "#215346",
+      "gap": 1,
+      "showName": true,
+      "caption": null,
+      "note": "Open",
+      "more": null,
+      "logo": null
+    },
+    "diagnostics": [
+      {
+        "code": "unavailable-reference",
+        "id": "more",
+        "locale": "ar"
+      },
+      {
+        "code": "unavailable-reference",
+        "id": "logo",
+        "locale": "ar"
+      }
+    ]
+  },
+  "changedRelease": {
+    "settings": {
+      "ink": "#215346",
+      "gap": 1,
+      "showName": false,
+      "caption": null,
+      "note": "Offen",
+      "more": {
+        "kind": "anchor",
+        "href": "#top"
+      },
+      "logo": null
+    },
+    "diagnostics": [
+      {
+        "code": "incompatible-type",
+        "id": "ink"
+      },
+      {
+        "code": "invalid-value",
+        "id": "gap"
+      },
+      {
+        "code": "unknown-setting",
+        "id": "removed"
+      }
+    ]
+  },
+  "aggregateLimit": {
+    "settings": {
+      "ink": "#215346",
+      "gap": 1,
+      "showName": false,
+      "caption": "Garden",
+      "note": "Offen",
+      "more": {
+        "kind": "anchor",
+        "href": "#top"
+      },
+      "logo": null
+    },
+    "diagnostics": [
+      {
+        "code": "settings-limit",
+        "locale": "de",
+        "dropped": [
+          "logo"
+        ]
+      }
+    ]
+  },
+  "singleValueLimit": {
+    "settings": {
+      "ink": "#215346",
+      "gap": 0,
+      "showName": true,
+      "caption": null,
+      "note": "Open",
+      "more": {
+        "kind": "anchor",
+        "href": "#top"
+      },
+      "logo": null
+    },
+    "diagnostics": [
+      {
+        "code": "settings-limit",
+        "locale": "ar",
+        "dropped": [
+          "logo"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,907 @@
+{
+  "$defs": {
+    "liquidPath": {
+      "maxLength": 2048,
+      "pattern": "^(?:[\\w-]+\\/)*[\\w-]+\\.liquid$",
+      "type": "string"
+    },
+    "settingId": {
+      "not": {
+        "enum": [
+          "prototype",
+          "size",
+          "first",
+          "last",
+          "constructor",
+          "hasOwnProperty",
+          "isPrototypeOf",
+          "propertyIsEnumerable",
+          "toLocaleString",
+          "toString",
+          "valueOf"
+        ]
+      },
+      "pattern": "^[a-z][A-Za-z0-9]{0,47}$",
+      "type": "string"
+    },
+    "settingInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "de": {
+          "maxLength": 240,
+          "pattern": "^(?!.*[\\x00-\\x1f\\x7f-\\x9f])\\S(?:.*\\S)?$",
+          "type": "string"
+        },
+        "en": {
+          "maxLength": 240,
+          "pattern": "^(?!.*[\\x00-\\x1f\\x7f-\\x9f])\\S(?:.*\\S)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "en"
+      ],
+      "type": "object"
+    },
+    "settingLabel": {
+      "additionalProperties": false,
+      "properties": {
+        "de": {
+          "maxLength": 80,
+          "pattern": "^(?!.*[\\x00-\\x1f\\x7f-\\x9f])\\S(?:.*\\S)?$",
+          "type": "string"
+        },
+        "en": {
+          "maxLength": 80,
+          "pattern": "^(?!.*[\\x00-\\x1f\\x7f-\\x9f])\\S(?:.*\\S)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "en"
+      ],
+      "type": "object"
+    },
+    "settingText": {
+      "maxLength": 2000,
+      "pattern": "^(?![\\s\\S]*<(?:[!/?]|[a-zA-Z][\\w.:-]*[\\s/>]))[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f]*$",
+      "type": "string"
+    },
+    "themeSetting": {
+      "not": {
+        "required": [
+          "css",
+          "token"
+        ]
+      },
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "css": {
+              "const": true,
+              "type": "boolean"
+            },
+            "default": {
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            "id": {
+              "$ref": "#/$defs/settingId"
+            },
+            "info": {
+              "$ref": "#/$defs/settingInfo"
+            },
+            "label": {
+              "$ref": "#/$defs/settingLabel"
+            },
+            "token": {
+              "enum": [
+                "--wf-primary",
+                "--wf-accent",
+                "--wf-surface-light",
+                "--wf-surface-dark",
+                "--wf-panel-light",
+                "--wf-panel-dark",
+                "--wf-well-light",
+                "--wf-well-dark"
+              ],
+              "type": "string"
+            },
+            "type": {
+              "const": "color",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "css": {
+              "const": true,
+              "type": "boolean"
+            },
+            "default": {
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*(?: [a-zA-Z0-9_-]+)*$",
+              "type": "string"
+            },
+            "id": {
+              "$ref": "#/$defs/settingId"
+            },
+            "info": {
+              "$ref": "#/$defs/settingInfo"
+            },
+            "label": {
+              "$ref": "#/$defs/settingLabel"
+            },
+            "options": {
+              "items": {
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*(?: [a-zA-Z0-9_-]+)*$",
+                "type": "string"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "token": {
+              "enum": [
+                "--wf-font-body",
+                "--wf-font-heading"
+              ],
+              "type": "string"
+            },
+            "type": {
+              "const": "font",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "type",
+            "default"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "if": {
+            "required": [
+              "token"
+            ]
+          },
+          "properties": {
+            "css": {
+              "const": true,
+              "type": "boolean"
+            },
+            "default": {
+              "type": "number"
+            },
+            "display": {
+              "enum": [
+                "slider",
+                "input"
+              ],
+              "type": "string"
+            },
+            "id": {
+              "$ref": "#/$defs/settingId"
+            },
+            "info": {
+              "$ref": "#/$defs/settingInfo"
+            },
+            "label": {
+              "$ref": "#/$defs/settingLabel"
+            },
+            "max": {
+              "type": "number"
+            },
+            "min": {
+              "type": "number"
+            },
+            "step": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "token": {
+              "enum": [
+                "--wf-radius-sm",
+                "--wf-radius-md",
+                "--wf-radius-lg",
+                "--wf-space-xs",
+                "--wf-space-sm",
+                "--wf-space-md",
+                "--wf-space-lg",
+                "--wf-space-xl",
+                "--wf-content-width",
+                "--wf-content-width-wide"
+              ],
+              "type": "string"
+            },
+            "type": {
+              "const": "range",
+              "type": "string"
+            },
+            "unit": {
+              "enum": [
+                "px",
+                "rem",
+                "%",
+                "ms"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "type",
+            "min",
+            "max",
+            "step",
+            "default"
+          ],
+          "then": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "px",
+                  "rem"
+                ]
+              }
+            },
+            "required": [
+              "unit"
+            ]
+          },
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "default": {
+              "pattern": "^(?!.*[\\x00-\\x1f\\x7f-\\x9f])\\S(?:.*\\S)?$",
+              "type": "string"
+            },
+            "display": {
+              "enum": [
+                "dropdown",
+                "segmented"
+              ],
+              "type": "string"
+            },
+            "id": {
+              "$ref": "#/$defs/settingId"
+            },
+            "info": {
+              "$ref": "#/$defs/settingInfo"
+            },
+            "label": {
+              "$ref": "#/$defs/settingLabel"
+            },
+            "options": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/settingLabel"
+                  },
+                  "value": {
+                    "pattern": "^(?!.*[\\x00-\\x1f\\x7f-\\x9f])\\S(?:.*\\S)?$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "label"
+                ],
+                "type": "object"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "type": "array"
+            },
+            "type": {
+              "const": "select",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "type",
+            "options",
+            "default"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "default": {
+              "type": "boolean"
+            },
+            "id": {
+              "$ref": "#/$defs/settingId"
+            },
+            "info": {
+              "$ref": "#/$defs/settingInfo"
+            },
+            "label": {
+              "$ref": "#/$defs/settingLabel"
+            },
+            "type": {
+              "const": "toggle",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "type",
+            "default"
+          ],
+          "type": "object"
+        },
+        {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "default": {
+                  "$ref": "#/$defs/settingText"
+                },
+                "id": {
+                  "$ref": "#/$defs/settingId"
+                },
+                "info": {
+                  "$ref": "#/$defs/settingInfo"
+                },
+                "label": {
+                  "$ref": "#/$defs/settingLabel"
+                },
+                "localized": {
+                  "const": false,
+                  "type": "boolean"
+                },
+                "multiline": {
+                  "type": "boolean"
+                },
+                "type": {
+                  "const": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "type"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "default": {
+                  "additionalProperties": {
+                    "$ref": "#/$defs/settingText"
+                  },
+                  "minProperties": 1,
+                  "propertyNames": {
+                    "enum": [
+                      "ar",
+                      "bn",
+                      "bg",
+                      "zh",
+                      "hr",
+                      "cs",
+                      "da",
+                      "nl",
+                      "en",
+                      "et",
+                      "fi",
+                      "fr",
+                      "de",
+                      "el",
+                      "he",
+                      "hi",
+                      "hu",
+                      "id",
+                      "ga",
+                      "it",
+                      "ja",
+                      "ko",
+                      "lv",
+                      "lt",
+                      "mt",
+                      "no",
+                      "fa",
+                      "pl",
+                      "pt",
+                      "ro",
+                      "ru",
+                      "sk",
+                      "sl",
+                      "es",
+                      "sv",
+                      "th",
+                      "tr",
+                      "uk",
+                      "ur",
+                      "vi"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "id": {
+                  "$ref": "#/$defs/settingId"
+                },
+                "info": {
+                  "$ref": "#/$defs/settingInfo"
+                },
+                "label": {
+                  "$ref": "#/$defs/settingLabel"
+                },
+                "localized": {
+                  "const": true,
+                  "type": "boolean"
+                },
+                "multiline": {
+                  "type": "boolean"
+                },
+                "type": {
+                  "const": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "type",
+                "localized"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "const": true,
+              "type": "boolean"
+            },
+            "favicon": {
+              "const": true,
+              "type": "boolean"
+            },
+            "id": {
+              "$ref": "#/$defs/settingId"
+            },
+            "info": {
+              "$ref": "#/$defs/settingInfo"
+            },
+            "label": {
+              "$ref": "#/$defs/settingLabel"
+            },
+            "type": {
+              "const": "image",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "default": {
+              "additionalProperties": false,
+              "properties": {
+                "href": {
+                  "maxLength": 2048,
+                  "pattern": "^(?:https:\\/\\/|mailto:|tel:|#)",
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "https",
+                    "mailto",
+                    "tel",
+                    "anchor"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "href"
+              ],
+              "type": "object"
+            },
+            "id": {
+              "$ref": "#/$defs/settingId"
+            },
+            "info": {
+              "$ref": "#/$defs/settingInfo"
+            },
+            "label": {
+              "$ref": "#/$defs/settingLabel"
+            },
+            "type": {
+              "const": "link",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "type"
+          ],
+          "type": "object"
+        }
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "assets": {
+      "items": {
+        "maxLength": 2048,
+        "pattern": "^(?:[\\w-]+\\/)*[\\w-]+\\.(?:png|jpe?g|webp)$",
+        "type": "string"
+      },
+      "maxItems": 124,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "author": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "pattern": "^(?!.*[\\x00-\\x1f\\x7f-\\x9f])\\S(?:.*\\S)?$",
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 80,
+              "pattern": "^(?!.*[\\x00-\\x1f\\x7f-\\x9f])\\S(?:.*\\S)?$",
+              "type": "string"
+            },
+            "url": {
+              "maxLength": 2048,
+              "pattern": "^https:\\/\\/",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "compatibility": {
+      "additionalProperties": false,
+      "properties": {
+        "maxThemeApiVersion": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "minThemeApiVersion": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "minThemeApiVersion",
+        "maxThemeApiVersion"
+      ],
+      "type": "object"
+    },
+    "contentApiVersion": {
+      "const": 4,
+      "type": "number"
+    },
+    "fonts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "family": {
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*(?: [a-zA-Z0-9_-]+)*$",
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 2048,
+            "pattern": "^(?:[\\w-]+\\/)*[\\w-]+\\.woff2$",
+            "type": "string"
+          },
+          "style": {
+            "enum": [
+              "normal",
+              "italic"
+            ],
+            "type": "string"
+          },
+          "weight": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "family",
+          "path"
+        ],
+        "type": "object"
+      },
+      "maxItems": 124,
+      "type": "array"
+    },
+    "key": {
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "license": {
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9.-]*$",
+      "type": "string"
+    },
+    "liquidContractVersion": {
+      "const": 1,
+      "type": "number"
+    },
+    "manifestVersion": {
+      "const": 1,
+      "type": "number"
+    },
+    "name": {
+      "maxLength": 80,
+      "pattern": "^(?!.*[\\x00-\\x1f\\x7f-\\x9f])\\S(?:.*\\S)?$",
+      "type": "string"
+    },
+    "presets": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "maxLength": 64,
+            "pattern": "^(?!(?:constructor|prototype)$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "label": {
+            "$ref": "#/$defs/settingLabel"
+          },
+          "values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              ]
+            },
+            "maxProperties": 64,
+            "minProperties": 1,
+            "propertyNames": {
+              "$ref": "#/$defs/settingId"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "values"
+        ],
+        "type": "object"
+      },
+      "maxItems": 16,
+      "type": "array"
+    },
+    "runtime": {
+      "const": "template",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "settingsSchema": {
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/themeSetting"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "fields": {
+                "items": {
+                  "$ref": "#/$defs/themeSetting"
+                },
+                "maxItems": 64,
+                "minItems": 1,
+                "type": "array"
+              },
+              "id": {
+                "$ref": "#/$defs/settingId"
+              },
+              "info": {
+                "$ref": "#/$defs/settingInfo"
+              },
+              "label": {
+                "$ref": "#/$defs/settingLabel"
+              },
+              "type": {
+                "const": "group",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "type",
+              "fields"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "maxItems": 64,
+      "type": "array"
+    },
+    "stylesheets": {
+      "items": {
+        "maxLength": 2048,
+        "pattern": "^[\\w-]+\\.css$",
+        "type": "string"
+      },
+      "maxItems": 124,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "templates": {
+      "additionalProperties": false,
+      "properties": {
+        "404": {
+          "$ref": "#/$defs/liquidPath"
+        },
+        "archive": {
+          "$ref": "#/$defs/liquidPath"
+        },
+        "article": {
+          "$ref": "#/$defs/liquidPath"
+        },
+        "blocks": {
+          "additionalProperties": false,
+          "properties": {
+            "columns": {
+              "$ref": "#/$defs/liquidPath"
+            },
+            "cta": {
+              "$ref": "#/$defs/liquidPath"
+            },
+            "faq": {
+              "$ref": "#/$defs/liquidPath"
+            },
+            "features": {
+              "$ref": "#/$defs/liquidPath"
+            },
+            "form": {
+              "$ref": "#/$defs/liquidPath"
+            },
+            "hero": {
+              "$ref": "#/$defs/liquidPath"
+            },
+            "image": {
+              "$ref": "#/$defs/liquidPath"
+            },
+            "logoCloud": {
+              "$ref": "#/$defs/liquidPath"
+            },
+            "pageCards": {
+              "$ref": "#/$defs/liquidPath"
+            },
+            "richText": {
+              "$ref": "#/$defs/liquidPath"
+            },
+            "stats": {
+              "$ref": "#/$defs/liquidPath"
+            },
+            "steps": {
+              "$ref": "#/$defs/liquidPath"
+            },
+            "testimonials": {
+              "$ref": "#/$defs/liquidPath"
+            }
+          },
+          "type": "object"
+        },
+        "footer": {
+          "$ref": "#/$defs/liquidPath"
+        },
+        "header": {
+          "$ref": "#/$defs/liquidPath"
+        },
+        "partials": {
+          "additionalProperties": {
+            "$ref": "#/$defs/liquidPath"
+          },
+          "maxProperties": 124,
+          "propertyNames": {
+            "pattern": "^(?!(?:__proto__|constructor|prototype)$)[\\w-]+$",
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "shell": {
+          "$ref": "#/$defs/liquidPath"
+        }
+      },
+      "required": [
+        "shell",
+        "header",
+        "footer"
+      ],
+      "type": "object"
+    },
+    "themeApiVersion": {
+      "const": 1,
+      "type": "number"
+    },
+    "version": {
+      "maxLength": 128,
+      "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-(?:(?:0|[1-9][0-9]*)|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:(?:0|[1-9][0-9]*)|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\\+[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*)?$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifestVersion",
+    "themeApiVersion",
+    "contentApiVersion",
+    "liquidContractVersion",
+    "key",
+    "name",
+    "version",
+    "schemaVersion",
+    "runtime",
+    "templates"
+  ],
+  "type": "object"
+}

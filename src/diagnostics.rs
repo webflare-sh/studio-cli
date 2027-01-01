@@ -1,7 +1,7 @@
 use std::fmt;
 use std::io::{self, Write};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 const SCHEMA_VERSION: u8 = 1;
@@ -25,7 +25,7 @@ impl From<ExitCode> for std::process::ExitCode {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Family {
     Cli,
@@ -112,17 +112,23 @@ impl Diagnostic {
 
 impl fmt::Display for Diagnostic {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut message = self.message.as_str();
         if let Some(file) = &self.file {
-            write!(f, "{file}")?;
-            if let Some(line) = self.line {
-                write!(f, ":{line}")?;
-                if let Some(column) = self.column {
-                    write!(f, ":{column}")?;
+            let location = match (self.line, self.column) {
+                (Some(line), Some(column)) => format!("{file}:{line}:{column}"),
+                (Some(line), None) => format!("{file}:{line}"),
+                (None, _) => file.clone(),
+            };
+            write!(f, "{location}: ")?;
+            if let Some(rest) = message.strip_prefix(&location) {
+                if let Some(detail) = rest.strip_prefix(':') {
+                    message = detail.trim_start();
+                } else if rest.starts_with(char::is_whitespace) {
+                    message = rest.trim_start();
                 }
             }
-            write!(f, ": ")?;
         }
-        write!(f, "error: {}", self.message)?;
+        write!(f, "error: {message}")?;
         if let Some(hint) = self.hint {
             write!(f, "\nhint: {hint}")?;
         }
@@ -167,6 +173,29 @@ mod tests {
             assert_eq!(diagnostic.exit_code() as u8, expected, "{family:?}");
         }
         assert_eq!(Diagnostic::not_implemented().exit_code() as u8, 6);
+    }
+
+    #[test]
+    fn display_removes_only_an_exact_location_prefix_and_preserves_json() {
+        for (message, detail) in [
+            ("header.liquid:1:17 Unknown filter", "Unknown filter"),
+            ("header.liquid:1:17: Unknown filter", "Unknown filter"),
+            ("header.liquid:1:17\tUnknown filter", "Unknown filter"),
+            (
+                "header.liquid:1:170 Unknown filter",
+                "header.liquid:1:170 Unknown filter",
+            ),
+        ] {
+            let mut diagnostic = Diagnostic::new(Family::Liquid, "unknown-filter", message);
+            diagnostic.file = Some("header.liquid".into());
+            diagnostic.line = Some(1);
+            diagnostic.column = Some(17);
+            assert_eq!(
+                diagnostic.to_string(),
+                format!("header.liquid:1:17: error: {detail}")
+            );
+            assert_eq!(json!(diagnostic)["message"], message);
+        }
     }
 
     #[test]

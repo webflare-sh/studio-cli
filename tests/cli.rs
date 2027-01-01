@@ -3,6 +3,7 @@ use std::process::Command;
 use std::{env, fs};
 
 use serde_json::{Value, json};
+use webflare_studio::renderer::artifact::CONFORMANCE_DIGEST;
 
 const URL: &str = "https://example.com/api";
 const TOKEN: &str = "redaction-test-value";
@@ -154,6 +155,8 @@ fn info_reports_the_same_contracts_in_both_formats() {
             "Liquid contract v1",
             "Content API v4",
             "Manifest v1",
+            "Renderer v1",
+            &format!("Conformance digest {CONFORMANCE_DIGEST}"),
         ]
     );
 
@@ -163,6 +166,8 @@ fn info_reports_the_same_contracts_in_both_formats() {
         "liquidContractVersion": 1,
         "contentApiVersion": 4,
         "manifestVersion": 1,
+        "rendererVersion": 1,
+        "conformanceDigest": CONFORMANCE_DIGEST,
     });
     assert_eq!(response(&mut cli(&["info", "--json"]), 0), expected);
     assert_eq!(response(&mut cli(&["--json", "info"]), 0), expected);
