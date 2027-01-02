@@ -69,7 +69,7 @@ Global options can appear before or after a subcommand.
 | Command | Access | Arguments |
 | --- | --- | --- |
 | `info` | Offline | Prints the CLI version and supported contracts |
-| `theme init` | Offline | `[--dir <PATH>]` `[--name <NAME>]` `[--template starter]` `[--no-input]` `[--force]` `[--json]` |
+| `theme init` | Offline | `[NAME \| --name <NAME>]` `[--dir <PATH>]` `[--template starter]` `[--no-input]` `[--force]` `[--json]` |
 | `theme validate` | Offline | `[PATH]` `[--previous <PATH>]` `[--json]` |
 | `theme schema` | Offline | Prints the JSON Schema for `theme.json` |
 | `theme types` | Offline | `[PATH]` `[--out <FILE>]` |
@@ -94,16 +94,19 @@ It includes all 13 standard block templates and the complete Starter MIT
 Starter checkout.
 
 ```sh
+webflare-studio theme init garden
+webflare-studio theme validate ./garden
 webflare-studio theme init --name "Acme Studio" --no-input
-webflare-studio theme validate ./acme-studio
-webflare-studio theme init --dir ./garden --name Garden --template starter --json
+webflare-studio theme init "Rose Garden" --dir ./roses --template starter --json
 ```
 
-By default the CLI writes to `./<derived-key>`. With `--dir` it uses that exact
-directory, creating missing parents. Use `--dir .` for the current directory.
+Pass the display name either as `NAME` or with `--name`. Using both exits with
+code 2. By default the CLI writes to `./<derived-key>`, so `theme init garden`
+creates `./garden`. With `--dir` the CLI uses the exact directory you specify
+and creates missing parents. Use `--dir .` for the current directory.
 The only supported template is `starter`, which is also the default.
 
-If you omit `--name`, the CLI prompts in a terminal. Press Enter to accept
+If you omit the name, the CLI prompts in a terminal. Press Enter to accept
 `Starter`. With `--no-input`, `--json` or noninteractive input it uses `Starter`
 without prompting. The trimmed name must fit on one line of up to 80 characters.
 The CLI lowercases runs of ASCII letters and digits and joins them with

@@ -52,10 +52,13 @@ pub(crate) enum Command {
 pub(crate) enum ThemeCommand {
     /// Create a theme offline from the embedded Starter
     Init {
+        /// Display name used to derive the theme key [default: Starter]
+        #[arg(value_name = "NAME", conflicts_with = "name")]
+        positional_name: Option<String>,
         /// Exact destination directory [default: ./<derived-key>]
         #[arg(long, value_name = "PATH")]
         dir: Option<PathBuf>,
-        /// Display name used to derive the theme key [default: Starter]
+        /// Alternative to the positional name
         #[arg(long)]
         name: Option<String>,
         /// Embedded theme template
