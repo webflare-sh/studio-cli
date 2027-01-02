@@ -578,7 +578,7 @@
         "release": {
           "id": 2,
           "version": "1.1.0",
-          "digest": "74a20e49e3e14dd23ae81e89aa1bbc29f7ac32f722c08232061281c7ae3162f1"
+          "digest": "ba3a60d8645c8b472d568fb45c60b4553715a294709493cd3e43769d3f4e21e0"
         }
       },
       "site": {
@@ -895,7 +895,7 @@
         "release": {
           "id": 2,
           "version": "1.1.0",
-          "digest": "74a20e49e3e14dd23ae81e89aa1bbc29f7ac32f722c08232061281c7ae3162f1"
+          "digest": "ba3a60d8645c8b472d568fb45c60b4553715a294709493cd3e43769d3f4e21e0"
         }
       },
       "site": {
