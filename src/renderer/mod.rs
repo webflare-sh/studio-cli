@@ -18,8 +18,9 @@ pub use preview::{PreviewBundle, PreviewRequest};
 use runtime::Engine;
 pub use runtime::RuntimeLimits;
 
-pub const CONFORMANCE_INPUTS: [&str; 6] = [
+pub const CONFORMANCE_INPUTS: [&str; 7] = [
     "fixtures/content-v4/bundles.json",
+    "fixtures/content-v4/custom.json",
     "fixtures/content-v4/pages.json",
     "fixtures/content-v4/settings.json",
     "fixtures/content-v4/errors.json",
@@ -139,7 +140,7 @@ impl Renderer {
             return Err(CliError::new(
                 Family::Internal,
                 "conformance-inputs",
-                "Expected exactly the six conformance input files",
+                "Expected exactly the seven conformance input files",
             ));
         }
         self.call("runConformance", None, |_, run| run.call((inputs,)))

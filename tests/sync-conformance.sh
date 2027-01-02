@@ -23,6 +23,10 @@ reject() {
     test -z "$(find embedded -name '.sync-conformance.*')"
 }
 
+mv source/schemas/block-manifest-v1.json block.json
+reject "Missing block conformance file schemas/block-manifest-v1.json"
+mv block.json source/schemas/block-manifest-v1.json
+
 for file in manifest.json renderer.js; do
     ln "source/$file" alias
     reject "hardlinked"

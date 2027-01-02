@@ -77,6 +77,7 @@ pub struct DevServer {
     address: SocketAddr,
     path: PathBuf,
     defaults: PreviewRequest,
+    block_slot: Option<String>,
     catalog_json: Vec<u8>,
     shutdown: Arc<AtomicBool>,
 }
@@ -87,7 +88,7 @@ fn server_error(error: io::Error) -> CliError {
 
 fn check_directory(path: &Path) -> Result<(), CliError> {
     if !supplied_metadata(path)?.is_dir() {
-        return Err(unsafe_path(path, "Expected a theme directory"));
+        return Err(unsafe_path(path, "Expected a project directory"));
     }
     Ok(())
 }
@@ -128,6 +129,7 @@ impl DevServer {
             address,
             path: options.path,
             defaults,
+            block_slot: None,
             catalog_json,
             shutdown: Arc::new(AtomicBool::new(false)),
         })
@@ -162,10 +164,10 @@ impl DevServer {
         let limits = renderer.bundle_limits()?;
         let mut watcher = watch::Watcher::default();
         let initial = watcher
-            .poll(&self.path, &limits)
+            .poll(&self.path, &limits, self.block_slot.is_some())
             .expect("first scan always produces a result");
-        let mut revisions = Revisions::new();
-        let mut preview = Preview::new(&renderer, initial.entries);
+        let mut revisions = Revisions::new(self.block_slot.is_some());
+        let mut preview = Preview::new(&renderer, initial.entries, self.block_slot.as_deref());
         ready()?;
         let mut pending = http::Connections::default();
         let mut clients: Vec<Subscriber> = Vec::new();
@@ -174,15 +176,22 @@ impl DevServer {
 
         while !self.shutdown.load(Ordering::Relaxed) {
             if Instant::now() >= next_poll {
-                if let Some(change) = watcher.poll(&self.path, &limits) {
-                    match change.update {
+                if let Some(change) = watcher.poll(&self.path, &limits, self.block_slot.is_some()) {
+                    let next = Preview::new(&renderer, change.entries, self.block_slot.as_deref());
+                    // Block CSS determines the scope attribute in the document too.
+                    let update = if preview.block_tenant() != next.block_tenant() {
+                        Update::Reload
+                    } else {
+                        change.update
+                    };
+                    preview = next;
+                    match update {
                         Update::Css => revisions.css_rev += 1,
                         Update::Reload => revisions.doc_rev += 1,
                     }
-                    preview = Preview::new(&renderer, change.entries);
                     clients.retain_mut(|client| {
                         client
-                            .update(&mut preview, &revisions, Some(change.update))
+                            .update(&mut preview, &revisions, Some(update))
                             .is_ok()
                     });
                 }
@@ -295,16 +304,23 @@ enum Update {
 
 #[derive(Serialize)]
 struct Revisions {
+    #[serde(skip)]
+    error_title: &'static str,
     instance_id: String,
     doc_rev: u64,
     css_rev: u64,
 }
 
 impl Revisions {
-    fn new() -> Self {
+    fn new(block: bool) -> Self {
         // A fresh random hash seed distinguishes even restarts on the same port.
         let id = RandomState::new().hash_one(());
         Self {
+            error_title: if block {
+                "Block preview error"
+            } else {
+                "Theme preview error"
+            },
             instance_id: format!("{id:016x}"),
             doc_rev: 0,
             css_rev: 0,
@@ -345,17 +361,36 @@ struct Preview<'a> {
 }
 
 impl<'a> Preview<'a> {
-    fn new(renderer: &'a Renderer, entries: Result<Vec<BundleEntry>, CliError>) -> Self {
+    fn new(
+        renderer: &'a Renderer,
+        entries: Result<Vec<BundleEntry>, CliError>,
+        slot: Option<&str>,
+    ) -> Self {
         Self {
-            source: entries.and_then(|entries| renderer.prepare_preview(&entries)),
+            source: entries.and_then(|entries| match slot {
+                Some(slot) => renderer.prepare_block(&entries, slot),
+                None => renderer.prepare_preview(&entries),
+            }),
             pages: VecDeque::new(),
         }
+    }
+
+    fn block_tenant(&self) -> Option<u32> {
+        self.source.as_ref().ok()?.block_tenant
     }
 
     // Exact matches only. Relative URLs in compiled CSS and generated
     // @font-face rules resolve against the /__wf_dev/ directory.
     fn asset(&self, path: &str) -> Option<&[u8]> {
-        let assets = &self.source.as_ref().ok()?.assets;
+        let source = self.source.as_ref().ok()?;
+        let assets = &source.assets;
+        if let Some((prefix, directory)) = &source.block_paths {
+            let name = match path.strip_prefix(prefix) {
+                Some(name) => name.to_owned(),
+                None => format!("{directory}{}", path.strip_prefix("/__wf_dev/")?),
+            };
+            return assets.get(&name).map(Vec::as_slice);
+        }
         let name = path
             .strip_prefix("/themes/dev/")
             .or_else(|| path.strip_prefix("/__wf_dev/"))?;
@@ -417,12 +452,14 @@ impl Subscriber {
 
 #[derive(Serialize)]
 struct Started {
+    #[serde(skip)]
+    kind: &'static str,
     url: String,
 }
 
 impl fmt::Display for Started {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Theme preview at {} (Ctrl+C to stop)", self.url)
+        write!(f, "{} preview at {} (Ctrl+C to stop)", self.kind, self.url)
     }
 }
 
@@ -430,10 +467,16 @@ pub(crate) fn run(options: DevOptions, json: bool) -> Result<(), CliError> {
     if options.list_scenarios {
         return diagnostics::success("data", fixtures::catalog()?, json);
     }
-    let server = DevServer::bind(options)?;
+    start(options, None, json)
+}
+
+pub(crate) fn start(options: DevOptions, slot: Option<String>, json: bool) -> Result<(), CliError> {
+    let kind = if slot.is_some() { "Block" } else { "Theme" };
+    let mut server = DevServer::bind(options)?;
+    server.block_slot = slot;
     let url = format!("http://{}/", server.local_addr());
     server.serve(RuntimeLimits::default(), || {
-        diagnostics::success("data", Started { url }, json)
+        diagnostics::success("data", Started { kind, url }, json)
     })
 }
 

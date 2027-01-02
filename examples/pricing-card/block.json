@@ -1,0 +1,46 @@
+{
+  "manifestVersion": 1,
+  "themeApiVersion": 1,
+  "liquidContractVersion": 1,
+  "contentApiVersion": 4,
+  "key": "pricing-card",
+  "labels": { "en": "Pricing card", "de": "Preiskarte" },
+  "runtime": "liquid",
+  "releaseVersion": "1.0.0",
+  "schemaVersion": 1,
+  "template": "block.liquid",
+  "styles": "styles.css",
+  "slots": ["section", "columns"],
+  "fields": [
+    {
+      "name": "title", "type": "text", "localized": true, "required": true,
+      "label": { "en": "Plan", "de": "Tarif" }
+    },
+    {
+      "name": "price", "type": "number", "required": true, "min": 0, "step": 1,
+      "label": { "en": "Price in euros", "de": "Preis in Euro" }
+    },
+    {
+      "name": "billing", "type": "select", "default": "monthly",
+      "label": { "en": "Billing cycle", "de": "Abrechnung" },
+      "options": [
+        { "value": "monthly", "label": { "en": "Monthly", "de": "Monatlich" } },
+        { "value": "yearly", "label": { "en": "Yearly", "de": "Jährlich" } }
+      ]
+    },
+    {
+      "name": "benefits", "type": "array", "minRows": 1, "maxRows": 6,
+      "label": { "en": "Benefits", "de": "Vorteile" },
+      "fields": [
+        {
+          "name": "detail", "type": "textarea", "localized": true, "required": true,
+          "label": { "en": "Description", "de": "Beschreibung" }
+        }
+      ]
+    },
+    {
+      "name": "action", "type": "link",
+      "label": { "en": "Sign-up link", "de": "Anmeldelink" }
+    }
+  ]
+}

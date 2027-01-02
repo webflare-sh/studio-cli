@@ -1,8 +1,10 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use rquickjs::{Function, Object, Persistent};
+use super::artifact::{BLOCK_SCHEMA, BLOCK_TOKENS, PAGES};
+use rquickjs::{Ctx, Function, Object, Persistent};
 use serde::Deserialize;
+use serde_json::Value;
 
 use super::{
     BundleData, BundleEntry, Renderer, bundle_files, fixtures, json_error, manifest_source,
@@ -82,10 +84,134 @@ pub struct PreviewBundle {
 pub(crate) struct PreparedPreview<'a> {
     renderer: &'a Renderer,
     render: Persistent<Function<'static>>,
+    pub block_tenant: Option<u32>,
+    pub block_paths: Option<(String, String)>,
     pub assets: Arc<BTreeMap<String, Vec<u8>>>,
 }
 
+fn block_error(mut error: CliError) -> CliError {
+    if error.family == Family::Manifest {
+        error.file = Some("block.json".into());
+        error.message = error.message.replacen("theme.json", "block.json", 1);
+    }
+    error
+}
+
+fn block_report<'js>(
+    ctx: &Ctx<'js>,
+    entries: &[BundleEntry],
+    tenant: Option<u32>,
+) -> rquickjs::Result<Object<'js>> {
+    let validate: Function = ctx.eval(include_str!("block.js"))?;
+    validate.call((
+        bundle_files(ctx, entries)?,
+        ctx.json_parse(BLOCK_SCHEMA)?,
+        tenant,
+    ))
+}
+
+fn block_text(entries: &[BundleEntry]) -> Option<&str> {
+    let manifest = entries.iter().find(|e| e.path == "block.json")?;
+    std::str::from_utf8(manifest.data.as_bytes()).ok()
+}
+
 impl Renderer {
+    pub(crate) fn bind_block_styles(
+        &self,
+        entries: &[BundleEntry],
+        tenant: u32,
+    ) -> Result<Option<(String, String)>, CliError> {
+        self.engine
+            .execute_with_manifest(block_text(entries), |ctx| {
+                let report = block_report(ctx, entries, None)?;
+                let manifest: Object = report.get("manifest")?;
+                let path: Option<String> = manifest.get("styles")?;
+                let bind: Function = report.get("bindStyles")?;
+                let css: Option<String> = bind.call((tenant,))?;
+                Ok(path.zip(css))
+            })
+            .map_err(block_error)
+    }
+
+    pub(crate) fn validate_block(
+        &self,
+        entries: &[BundleEntry],
+        tenant: Option<u32>,
+    ) -> Result<Value, CliError> {
+        let json = self
+            .engine
+            .execute_with_manifest(block_text(entries), |ctx| {
+                let report = block_report(ctx, entries, tenant)?;
+                report.remove("templates")?;
+                report.remove("css")?;
+                ctx.json_stringify(report)?.unwrap().to_string()
+            })
+            .map_err(block_error)?;
+        serde_json::from_str(&json).map_err(json_error)
+    }
+
+    pub(crate) fn prepare_block(
+        &self,
+        entries: &[BundleEntry],
+        slot: &str,
+    ) -> Result<PreparedPreview<'_>, CliError> {
+        // The watcher appends the local mock after the sorted upload entries.
+        let (sources, mock) = match entries.split_last() {
+            Some((entry, sources)) if entry.path == "preview.json" => {
+                (sources, entry.data.as_bytes())
+            }
+            _ => (entries, b"{}".as_slice()),
+        };
+        let props: Value = serde_json::from_slice(mock).map_err(|error| {
+            let mut diagnostic = CliError::new(Family::Manifest, "invalid-json", error.to_string());
+            diagnostic.file = Some("preview.json".into());
+            diagnostic.line = Some(error.line());
+            diagnostic.column = Some(error.column());
+            diagnostic
+        })?;
+        if !props.is_object() {
+            let mut error = CliError::new(
+                Family::Manifest,
+                "invalid-manifest",
+                "Expected a mock props object.",
+            );
+            error.file = Some("preview.json".into());
+            return Err(error);
+        }
+        let (render, tenant, prefix, directory) = self
+            .engine
+            .execute_with_manifest(block_text(sources), |ctx| {
+                let report = block_report(ctx, sources, None)?;
+                let tenant: u32 = report.get("tenant")?;
+                let manifest: Object = report.get("manifest")?;
+                let key: String = manifest.get("key")?;
+                let path: Option<String> = manifest.get("styles")?;
+                let directory = path
+                    .as_deref()
+                    .and_then(|s| s.rsplit_once('/'))
+                    .map(|(dir, _)| format!("{dir}/"))
+                    .unwrap_or_default();
+                let prepare: Function = ctx.eval(include_str!("block-preview.js"))?;
+                let render: Function = prepare.call((
+                    report,
+                    ctx.json_parse(props.to_string())?,
+                    slot,
+                    ctx.json_parse(PAGES)?,
+                ))?;
+                Ok((
+                    Persistent::save(ctx, render),
+                    tenant,
+                    format!("/blocks/{key}/1/"),
+                    directory,
+                ))
+            })
+            .map_err(block_error)?;
+        let mut prepared = self.prepared(sources, render);
+        prepared.block_tenant = Some(tenant);
+        prepared.block_paths = Some((prefix, directory));
+        Ok(prepared)
+    }
+
     pub(crate) fn prepare_preview(
         &self,
         entries: &[BundleEntry],
@@ -118,6 +244,14 @@ impl Renderer {
                 let render: Function = prepare.call((report, sources, scenarios))?;
                 Ok(Persistent::save(ctx, render))
             })?;
+        Ok(self.prepared(entries, render))
+    }
+
+    fn prepared(
+        &self,
+        entries: &[BundleEntry],
+        render: Persistent<Function<'static>>,
+    ) -> PreparedPreview<'_> {
         let assets = entries
             .iter()
             .filter_map(|entry| {
@@ -132,11 +266,13 @@ impl Renderer {
                 }
             })
             .collect();
-        Ok(PreparedPreview {
+        PreparedPreview {
+            block_tenant: None,
+            block_paths: None,
             renderer: self,
             render,
             assets: Arc::new(assets),
-        })
+        }
     }
 }
 
@@ -165,6 +301,14 @@ impl PreparedPreview<'_> {
             return Err(error);
         };
         let mut bundle: PreviewBundle = serde_json::from_str(&json).map_err(json_error)?;
+        if self.block_paths.is_some() {
+            // Keep the verified theme token sheets outside the JavaScript VM.
+            let (_, css) = BLOCK_TOKENS
+                .iter()
+                .find(|(lang, _)| *lang == locale)
+                .expect("validated preview locale");
+            bundle.token_css = (*css).into();
+        }
         bundle.assets = Arc::clone(&self.assets);
         Ok(bundle)
     }

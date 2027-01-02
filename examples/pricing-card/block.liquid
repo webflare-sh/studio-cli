@@ -1,0 +1,23 @@
+<article class="plan">
+  <h2>{{ props.title }}</h2>
+  <p>
+    <strong>€{{ props.price }}</strong>
+    {% if props.billing == "yearly" %}
+      {% if locale == "de" %}pro Jahr{% else %}per year{% endif %}
+    {% else %}
+      {% if locale == "de" %}pro Monat{% else %}per month{% endif %}
+    {% endif %}
+  </p>
+  {% if props.benefits %}
+    <ul>
+      {% for benefit in props.benefits %}
+        <li>{{ benefit.detail }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% if props.action %}
+    {% wf_link props.action %}
+      {% if locale == "de" %}Tarif wählen{% else %}Choose plan{% endif %}
+    {% endwf_link %}
+  {% endif %}
+</article>

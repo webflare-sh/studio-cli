@@ -1,4 +1,4 @@
-use crate::cli::{Command, ThemeCommand};
+use crate::cli::{BlockCommand, Command, ThemeCommand};
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum CommandBoundary {
@@ -10,6 +10,18 @@ impl Command {
     pub fn boundary(&self) -> CommandBoundary {
         match self {
             Self::Info => CommandBoundary::Offline,
+            Self::Blocks { command } => match command {
+                BlockCommand::Init { .. }
+                | BlockCommand::Validate(_)
+                | BlockCommand::Dev { .. } => CommandBoundary::Offline,
+                BlockCommand::List(_)
+                | BlockCommand::Versions { .. }
+                | BlockCommand::Push { .. }
+                | BlockCommand::Preview { .. }
+                | BlockCommand::Promote(_)
+                | BlockCommand::Rollback(_)
+                | BlockCommand::Deprecate(_) => CommandBoundary::Remote,
+            },
             Self::Theme { command } => match command {
                 ThemeCommand::Init { .. }
                 | ThemeCommand::Validate { .. }
@@ -39,6 +51,19 @@ mod tests {
     fn every_command_has_the_expected_boundary() {
         for (args, expected) in [
             ("info", Offline),
+            ("blocks init", Offline),
+            ("blocks validate", Offline),
+            ("blocks dev", Offline),
+            ("blocks list --tenant 1", Remote),
+            ("blocks versions --tenant 1 --key offer", Remote),
+            ("blocks push --tenant 1", Remote),
+            (
+                "blocks preview --tenant 1 --release 2 --host garden.test",
+                Remote,
+            ),
+            ("blocks promote --tenant 1 --release 2", Remote),
+            ("blocks rollback --tenant 1 --release 2", Remote),
+            ("blocks deprecate --tenant 1 --release 2", Remote),
             ("theme init", Offline),
             ("theme validate", Offline),
             ("theme schema", Offline),

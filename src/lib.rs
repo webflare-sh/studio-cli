@@ -1,4 +1,5 @@
 mod api;
+mod blocks;
 mod boundary;
 mod cli;
 mod commands;
@@ -82,6 +83,7 @@ fn dispatch(cli: Cli) -> Result<(), Diagnostic> {
 
     match cli.command {
         Command::Info => commands::info::run(cli.json),
+        Command::Blocks { command } => commands::blocks::run(command, config, cli.json),
         Command::Theme { command } => commands::theme::run(command, config, cli.json),
     }
 }

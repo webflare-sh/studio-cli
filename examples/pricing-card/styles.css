@@ -1,0 +1,26 @@
+[data-wf-block="1-pricing-card"] .plan {
+  max-width: 24rem;
+  margin: var(--wf-space-lg) auto;
+  padding: var(--wf-space-xl);
+  border-radius: var(--wf-radius-lg);
+  background-color: var(--wf-panel);
+  color: var(--wf-text);
+  line-height: 1.6;
+}
+
+[data-wf-block="1-pricing-card"] h2 {
+  margin: 0;
+  font-family: var(--wf-font-heading);
+}
+
+[data-wf-block="1-pricing-card"] strong {
+  font-size: 2rem;
+}
+
+[data-wf-block="1-pricing-card"] a {
+  display: inline-block;
+  padding: var(--wf-space-sm) var(--wf-space-lg);
+  border-radius: var(--wf-radius-md);
+  background-color: var(--wf-action);
+  color: var(--wf-on-action);
+}

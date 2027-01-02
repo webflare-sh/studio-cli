@@ -70,7 +70,7 @@ fn studio_c5_matches_every_golden_and_diagnostic() {
     .unwrap();
     let result = renderer.run_conformance(&inputs).unwrap();
     let golden = fs::read_dir(dir.join(GOLDEN)).unwrap();
-    assert_eq!(result.output.len(), 11);
+    assert_eq!(result.output.len(), 13);
     for entry in golden {
         let path = entry.unwrap().path();
         let key = format!("{GOLDEN}{}", path.file_name().unwrap().to_str().unwrap());

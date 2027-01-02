@@ -13,7 +13,7 @@ pub(crate) use crate::snapshot::sha256;
 use crate::{CliError, diagnostics::Family};
 
 pub const CONFORMANCE_DIGEST: &str =
-    "181e98d8046c2204d07f974bbc1e6f3d292edaeef960f48d8457704fbd9bb241";
+    "e11c35ae2165e3cd946cde537f0d74754107b576a080845edbe5ece9c6f7b814";
 pub const RENDERER_VERSION: u8 = 1;
 pub(crate) const MANIFEST_VERSION: u8 = 1;
 pub(crate) const THEME_API_VERSION: u8 = 1;
@@ -23,8 +23,26 @@ pub(crate) const CONTENT_API_VERSION: u8 = 4;
 const MANIFEST: &[u8] = include_bytes!("../../embedded/conformance/manifest.json");
 const RENDERER: &[u8] = include_bytes!("../../embedded/conformance/renderer.js");
 const CATEGORIES: &str = include_str!("../../embedded/conformance/error-categories.json");
-const PAGES: &str = include_str!("../../embedded/conformance/fixtures/content-v4/pages.json");
+pub(super) const PAGES: &str =
+    include_str!("../../embedded/conformance/fixtures/content-v4/pages.json");
 const SCHEMA: &[u8] = include_bytes!("../../embedded/conformance/schemas/theme-manifest-v1.json");
+pub(crate) const BLOCK_SCHEMA: &str =
+    include_str!("../../embedded/conformance/schemas/block-manifest-v1.json");
+
+pub(super) const BLOCK_TOKENS: [(&str, &str); 3] = [
+    (
+        "en",
+        include_str!("../../embedded/conformance/fixtures/content-v4/golden/en.css"),
+    ),
+    (
+        "de",
+        include_str!("../../embedded/conformance/fixtures/content-v4/golden/de.css"),
+    ),
+    (
+        "ar",
+        include_str!("../../embedded/conformance/fixtures/content-v4/golden/ar.css"),
+    ),
+];
 
 pub(super) type Categories = HashMap<Family, Vec<&'static str>>;
 
@@ -59,11 +77,22 @@ pub(crate) fn verified_artifact() -> Result<(&'static [u8], Categories), CliErro
         .check_file("error-categories.json", CATEGORIES.as_bytes())
         .map_err(invalid)?;
     manifest
+        .check_file("schemas/block-manifest-v1.json", BLOCK_SCHEMA.as_bytes())
+        .map_err(invalid)?;
+    manifest
         .check_file("schemas/theme-manifest-v1.json", SCHEMA)
         .map_err(invalid)?;
     manifest
         .check_file("fixtures/content-v4/pages.json", PAGES.as_bytes())
         .map_err(invalid)?;
+    for (locale, css) in BLOCK_TOKENS {
+        manifest
+            .check_file(
+                &format!("fixtures/content-v4/golden/{locale}.css"),
+                css.as_bytes(),
+            )
+            .map_err(invalid)?;
+    }
     Ok((RENDERER, serde_json::from_str(CATEGORIES).map_err(invalid)?))
 }
 

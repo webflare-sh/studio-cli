@@ -173,7 +173,11 @@ fn target_exists(path: &Path, force: bool) -> Result<bool, CliError> {
     }
 }
 
-fn write_project(dir: &Path, files: &BTreeMap<&str, String>, force: bool) -> Result<(), CliError> {
+pub(crate) fn write_project(
+    dir: &Path,
+    files: &BTreeMap<&str, String>,
+    force: bool,
+) -> Result<(), CliError> {
     let mut missing = inspect_directory(dir)?;
     if missing.is_empty()
         && !force

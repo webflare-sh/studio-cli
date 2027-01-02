@@ -1,7 +1,7 @@
 # Webflare Studio CLI
 
-`webflare-studio` is a standalone Rust CLI for Webflare Studio Liquid themes.
-Develop and validate themes offline, then upload drafts, preview them on a
+`webflare-studio` is a standalone Rust CLI for Liquid themes and custom blocks.
+Develop and validate projects offline, then upload drafts, preview them on a
 staging tenant and manage published releases in Studio.
 
 [Build your first theme](docs/onboarding.md) with the offline preview scenarios.
@@ -47,11 +47,17 @@ cargo run --locked -- info --json
 
 ## Vendored renderer
 
-`embedded/conformance/` contains Studio's public C5 export, including LiquidJS,
-the theme schema, diagnostic catalog, synthetic inputs and reviewed goldens.
+`embedded/conformance/` contains the block-enabled build of Studio's public C5
+export, including LiquidJS, theme and block schemas, the diagnostic catalog,
+synthetic inputs and reviewed goldens.
 The renderer verifies the pinned manifest and embedded files before running
 JavaScript. `cargo test --locked` checks the entire inventory and compares all
-11 outputs byte-for-byte, keeping the goldens outside QuickJS.
+13 outputs byte-for-byte, keeping the goldens outside QuickJS.
+
+The base C5 export includes the custom rendering fixtures. This build adds
+the v1 block schema and exposes the public block manifest parser, file
+classifier, asset readers, Liquid source validator and static HTML serializer
+in the same renderer. Use an export with these entry points when refreshing.
 
 To refresh, run `scripts/sync-conformance.sh /path/to/public/conformance [expected-digest]`.
 The script verifies the staged manifest, versions, file inventory and hashes
@@ -79,11 +85,64 @@ Global options can appear before or after a subcommand.
 | `theme preview` | Remote | `--release <ID>` `--tenant <ID>` `[--system]` |
 | `theme promote`, `theme rollback`, `theme deprecate` | Remote | `--release <ID>` `[--tenant <ID> \| --system]` |
 
-All release commands support `--json`. Tenant IDs must be positive 64-bit
+All theme release commands support `--json`. Tenant IDs must be positive 64-bit
 unsigned integers. Pass `--tenant <ID>` or set `WEBFLARE_TENANT_ID` for
 tenant releases. The flag takes precedence. System
 publishers use `--system`, which ignores the tenant environment variable.
 Only `preview` accepts both flags and always requires an explicit target tenant.
+
+## Custom blocks
+
+Build a standalone Liquid block offline. Deployment requires a **Growth or
+Enterprise** tenant. Try the [pricing card](examples/pricing-card) to see
+localized text, a price, billing options, a repeater and a link.
+
+```sh
+webflare-studio blocks init offer --name "Weekly offer" --no-input
+webflare-studio blocks validate --dir offer --types offer/props.d.ts
+webflare-studio blocks dev --dir offer --port 4173 --slot section
+webflare-studio blocks dev --dir examples/pricing-card --slot columns --locale de
+```
+
+- `init [KEY]` also accepts `--key KEY`. It creates a standalone project
+  in `./KEY` or an empty `--dir PATH`. The default key is `my-block`.
+- Edit `block.json` and `block.liquid`. Declare partials and the optional
+  stylesheet in the [manifest](embedded/conformance/schemas/block-manifest-v1.json).
+  `validate` checks the schema, Liquid, CSS, PNG/JPEG/WebP images, WOFF2 fonts
+  and bundle limits. SVG files cannot be uploaded.
+- Start selectors with the block scope, for example
+  `[data-wf-block="1-offer"] .card`. The scaffold uses local tenant ID `1`.
+  Push substitutes the target ID in memory and validates the resulting CSS
+  before upload. A concrete scope such as `42-offer` must match the target.
+- `dev` serves a loopback preview with live reload and shared `--wf-*` tokens.
+  Choose `--slot section` (default) or `--slot columns` (left column), and
+  `--locale en` (default), `de` or `ar`. Put mock props directly in
+  `preview.json`, with locale maps such as `{"title":{"en":"Tea","de":"Tee"}}`.
+  Use projected links and images with `href` and `src`.
+- `validate` and `push` accept `--types FILE.d.ts` for the mock `BlockProps`
+  and localized Liquid `ResolvedBlockProps` interfaces. Preview data and
+  declarations stay local. The default project directory is the current one.
+
+Use the same API configuration as theme commands. Pass an explicit tenant ID
+and a token with `blocks:read` for listing or `blocks:write` for changes and
+preview grants. Replace the sample IDs and staging hostname below.
+
+```sh
+webflare-studio blocks list --tenant 42
+webflare-studio blocks versions --tenant 42 --key offer
+webflare-studio blocks push --tenant 42 --dir offer --draft
+webflare-studio blocks preview --tenant 42 --release 7 --host garden.test
+webflare-studio blocks promote --tenant 42 --release 7
+webflare-studio blocks rollback --tenant 42 --release 6
+webflare-studio blocks deprecate --tenant 42 --release 7
+```
+
+Push creates an immutable draft by default. Use `--promote` instead of
+`--draft` for immediate publication. Bump `releaseVersion` for each upload.
+Preview checks the host of the single-use grant before printing it. Rollback
+requires a published release. Only inactive releases can be deprecated.
+Both list commands support `--limit 1..100` and `--cursor ID`. All block
+commands support `--json`.
 
 ## Initialize a theme
 
@@ -407,7 +466,7 @@ contract versions.
     "contentApiVersion": 4,
     "manifestVersion": 1,
     "rendererVersion": 1,
-    "conformanceDigest": "de24b244a2247629a590a27ca17483ac0eca4b1ef6f3f02288bc91c204ac0616"
+    "conformanceDigest": "e11c35ae2165e3cd946cde537f0d74754107b576a080845edbe5ece9c6f7b814"
   }
 }
 ```

@@ -10,6 +10,10 @@ pub struct Process(Child);
 
 impl Process {
     pub fn start(dir: &Path, args: &[&str]) -> (Self, SocketAddr) {
+        Self::start_command(dir, &["theme", "dev", "--host", "localhost"], args)
+    }
+
+    pub fn start_command(dir: &Path, command_args: &[&str], args: &[&str]) -> (Self, SocketAddr) {
         let mut command = Command::new(env!("CARGO_BIN_EXE_webflare-studio"));
         command.env_clear();
         // Winsock requires SystemRoot to load mswsock.dll on Windows.
@@ -20,15 +24,8 @@ impl Process {
         let mut process = Self(
             command
                 .current_dir(dir)
-                .args([
-                    "theme",
-                    "dev",
-                    "--json",
-                    "--host",
-                    "localhost",
-                    "--port",
-                    "0",
-                ])
+                .args(command_args)
+                .args(["--json", "--port", "0"])
                 .args(args)
                 .stdout(Stdio::piped())
                 .spawn()

@@ -151,12 +151,28 @@ impl Releases<'_> {
         limit: Option<u8>,
         cursor: Option<NonZeroU64>,
     ) -> Result<Versions, Diagnostic> {
+        let body = self.get_page(&self.url, key, limit, cursor)?;
+        let mut page: Versions = decode(&body)?;
+        for version in &mut page.releases {
+            version.release.redact(self.config);
+            version.active_version = version
+                .active_version
+                .take()
+                .map(|s| self.config.redact(&s));
+        }
+        checked_response(self.config, page)
+    }
+
+    pub(super) fn get_page(
+        &self,
+        url: &str,
+        key: Option<&str>,
+        limit: Option<u8>,
+        cursor: Option<NonZeroU64>,
+    ) -> Result<Vec<u8>, Diagnostic> {
         let auth = self.config.authorization()?;
         let get = || {
-            let mut request = self
-                .agent
-                .get(&self.url)
-                .header("Authorization", auth.clone());
+            let mut request = self.agent.get(url).header("Authorization", auth.clone());
             if let Some(key) = key {
                 request = request.query("key", key);
             }
@@ -171,7 +187,7 @@ impl Releases<'_> {
 
         // Only the read-only list operation is safe to repeat automatically.
         let mut delays = [50, 100].into_iter();
-        let body = loop {
+        loop {
             let delay = delays.next();
             let result = match (get(), delay) {
                 (Ok(mut response), _) if response.status() == 200 => read_body(&mut response),
@@ -184,7 +200,7 @@ impl Releases<'_> {
                 (Err(error), _) => Err(error),
             };
             match result {
-                Ok(body) => break body,
+                Ok(body) => return Ok(body),
                 Err(
                     ureq::Error::Io(_) | ureq::Error::ConnectionFailed | ureq::Error::Timeout(_),
                 ) => {
@@ -192,16 +208,7 @@ impl Releases<'_> {
                 }
                 Err(_) => return Err(network_error()),
             }
-        };
-        let mut page: Versions = decode(&body)?;
-        for version in &mut page.releases {
-            version.release.redact(self.config);
-            version.active_version = version
-                .active_version
-                .take()
-                .map(|s| self.config.redact(&s));
         }
-        checked_response(self.config, page)
     }
 
     pub fn preview(
@@ -247,7 +254,7 @@ impl Releases<'_> {
         checked_response(self.config, result).map_err(PostError::Unconfirmed)
     }
 
-    fn post_empty(&self, url: String, expected: u16) -> Result<Vec<u8>, PostError> {
+    pub(super) fn post_empty(&self, url: String, expected: u16) -> Result<Vec<u8>, PostError> {
         let auth = self.config.authorization().map_err(PostError::Rejected)?;
         let mut response = self
             .agent
@@ -268,7 +275,7 @@ impl Releases<'_> {
     }
 }
 
-fn network_error() -> Diagnostic {
+pub(super) fn network_error() -> Diagnostic {
     // Transport errors can include the request. Never echo them or the URL.
     Diagnostic::new(
         Family::Network,
