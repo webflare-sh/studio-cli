@@ -46,7 +46,8 @@ pins and retained rollback targets remain usable. A recommendation change
 leaves existing pins in place. Validate stored choices against the target even
 on rollback. An incompatible saved selection needs replacement or clearing.
 
-The resolver uses compatible overrides, then release defaults, then `null`.
+Delivery uses compatible overrides, then applicable tenant branding, then
+release defaults, then `null`.
 Groups have no stored value. Preserve `false`, zero, empty text and permitted
 explicit clears. Localized text checks the requested locale before the site's
 default locale, with overrides before defaults in each. Explicit empty text or
@@ -56,9 +57,10 @@ available pictures and page links.
 
 Saves enforce 32 KiB of compact UTF-8 JSON per resolved locale. If later changes
 exceed that limit, delivery first restores individually oversized values to their
-defaults, then restores the largest positive byte savings in declaration order
-for ties. The resolver returns diagnostic codes and affected fields separately
-from `site.themeSettings`.
+defaults. For further savings it drops injected branding before saved overrides.
+Within each group it restores defaults in order of largest positive byte savings,
+using declaration order for ties. The resolver returns diagnostic codes and
+affected fields separately from `site.themeSettings`.
 
 ## Build and verify
 

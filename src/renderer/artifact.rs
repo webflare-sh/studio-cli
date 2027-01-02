@@ -13,7 +13,7 @@ pub(crate) use crate::snapshot::sha256;
 use crate::{CliError, diagnostics::Family};
 
 pub const CONFORMANCE_DIGEST: &str =
-    "bc4b5fbf719bc696eb69a4a9f871d35b07c598eff12a1a8bb5c14c7cbdeb4487";
+    "89e2b61cadac2f3fdebf06abeefd53445de37bff54ca4a3721e73d24d271af3b";
 pub const RENDERER_VERSION: u8 = 1;
 pub(crate) const MANIFEST_VERSION: u8 = 1;
 pub(crate) const THEME_API_VERSION: u8 = 1;
