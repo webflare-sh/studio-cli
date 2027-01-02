@@ -34,6 +34,12 @@ special=$(find "$src" ! -type d ! -type f -print)
 hardlinks=$(find "$src" -type f -links +1 -print)
 [ -z "$hardlinks" ] || fail "The conformance export contains hardlinked files."
 
+# Replacing these compile-time inputs with an older export would prevent
+# even the verifier from building on the next sync.
+for file in schemas/block-manifest-v1.json fixtures/content-v4/custom.json; do
+    [ -f "$src/$file" ] || fail "Missing block conformance file $file"
+done
+
 # Stage a complete replacement on the same filesystem to avoid merging stale files.
 mkdir -p "$root/embedded"
 stage=$root/embedded/.sync-conformance.$$

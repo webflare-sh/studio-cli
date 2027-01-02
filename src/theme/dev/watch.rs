@@ -21,12 +21,15 @@ pub(super) struct Change {
 }
 
 impl Watcher {
-    pub fn poll(&mut self, root: &Path, limits: &BundleLimits) -> Option<Change> {
+    pub fn poll(&mut self, root: &Path, limits: &BundleLimits, block: bool) -> Option<Change> {
+        if block {
+            return self.update(crate::theme::read_block(root, limits, true));
+        }
         // Count directories too so a tree of empty directories can't grow the
         // traversal stack or consume a whole tick. Allow room for nested assets.
         let entries = check_directory(root)
-            .and_then(|()| inventory(root, limits.files, limits.files * 4))
-            .and_then(|files| read_inventory(&files, limits));
+            .and_then(|()| inventory(root, limits.files, limits.files * 4, false))
+            .and_then(|files| read_inventory(&files, "theme.json", limits));
         self.update(entries)
     }
 

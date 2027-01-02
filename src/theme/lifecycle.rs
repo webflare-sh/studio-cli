@@ -31,7 +31,7 @@ impl ScopeArgs {
 }
 
 // Check the complete report, including locally added fields, before writing any bytes.
-pub(super) fn report(
+pub(crate) fn report(
     config: &RemoteConfig,
     data: impl Serialize + fmt::Display,
     json: bool,

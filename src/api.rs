@@ -1,3 +1,4 @@
+pub(crate) mod blocks;
 mod lifecycle;
 mod upload;
 
@@ -56,6 +57,7 @@ enum Operation {
 pub(crate) struct Releases<'a> {
     config: &'a RemoteConfig,
     agent: Agent,
+    block: bool,
     url: String,
 }
 
@@ -68,6 +70,7 @@ impl<'a> Releases<'a> {
         Self {
             config,
             agent: api_agent(config.api_url()),
+            block: false,
             url: format!(
                 "{}/api/extensions/{scope}/themes/releases",
                 config.api_url()
@@ -80,6 +83,65 @@ impl<'a> Releases<'a> {
         let status = response.status().as_u16();
         if self.config.contains_token(&status.to_string()) {
             return invalid_response();
+        }
+        if self.block {
+            match (status, &operation) {
+                (401 | 403, _) => {
+                    let code = match operation {
+                        Upload => "upload-denied",
+                        Lifecycle if status == 401 => "unauthorized",
+                        Lifecycle => "forbidden",
+                    };
+                    return Diagnostic::new(
+                        Family::Auth,
+                        code,
+                        format!("Studio denied the block request (HTTP {status})."),
+                    )
+                        .with_hint("Check the tenant token and block permissions. Custom blocks require Growth or Enterprise.");
+                }
+                (409, Upload) => {
+                    return Diagnostic::new(
+                        Family::Network,
+                        "upload-conflict",
+                        "This block version is already reserved or published (HTTP 409).",
+                    )
+                    .with_hint(
+                        "Bump releaseVersion in block.json before uploading changed files.",
+                    );
+                }
+                (409, Lifecycle) => {
+                    return Diagnostic::new(
+                        Family::Network,
+                        "conflict",
+                        "Studio rejected the block transition (HTTP 409).",
+                    )
+                    .with_hint("Check blocks versions. An active release cannot be deprecated.");
+                }
+                (400 | 413 | 422, Upload) => {
+                    let body = read_body(&mut response).unwrap_or_default();
+                    let mut error =
+                        validation_error(self.config, status, &body, "upload-validation");
+                    if error.code == "upload-validation" {
+                        error.message =
+                            format!("Studio rejected the block release (HTTP {status}).");
+                    }
+                    // Studio's block validator returns a code and a file without
+                    // a family. Resolve shared codes in a stable order.
+                    if error.family == Family::Bundle {
+                        error.family = blocks::validation_family(&error);
+                    }
+                    return error
+                        .with_hint("Check the block with webflare-studio blocks validate.");
+                }
+                (_, Upload) => {
+                    return Diagnostic::new(
+                        Family::Network,
+                        "upload-failed",
+                        format!("Studio returned HTTP {status} during the block upload."),
+                    );
+                }
+                _ => {}
+            }
         }
         match (status, &operation) {
             (200..=299, Lifecycle) => invalid_response(),

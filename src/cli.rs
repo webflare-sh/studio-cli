@@ -41,6 +41,11 @@ impl fmt::Debug for Cli {
 pub(crate) enum Command {
     /// Show the CLI version and supported contract versions
     Info,
+    /// Develop and publish tenant custom blocks
+    Blocks {
+        #[command(subcommand)]
+        command: BlockCommand,
+    },
     /// Develop and publish Studio themes
     Theme {
         #[command(subcommand)]
@@ -182,6 +187,108 @@ pub(crate) struct ReleaseArgs {
     /// Studio release ID
     #[arg(long, value_name = "ID")]
     pub release: NonZeroU64,
+}
+
+fn serial(value: &str) -> Result<u32, &'static str> {
+    value
+        .parse()
+        .ok()
+        .filter(|n| {
+            (1..=2147483647).contains(n)
+                && value.bytes().all(|c| c.is_ascii_digit())
+                && !value.starts_with('0')
+        })
+        .ok_or("expected an ID from 1 to 2147483647")
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct BlockFiles {
+    #[arg(long, default_value = ".", value_name = "PATH")]
+    pub dir: PathBuf,
+    /// Write TypeScript prop declarations
+    #[arg(long, value_name = "FILE")]
+    pub types: Option<PathBuf>,
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct BlockPage {
+    #[arg(long, value_parser = serial)]
+    pub tenant: u32,
+    #[arg(long, value_parser = clap::value_parser!(u8).range(1..=100))]
+    pub limit: Option<u8>,
+    #[arg(long, value_parser = serial)]
+    pub cursor: Option<u32>,
+}
+
+#[derive(Debug, Args, Clone, Copy)]
+pub(crate) struct BlockRelease {
+    #[arg(long, value_parser = serial)]
+    pub tenant: u32,
+    #[arg(long, value_parser = serial)]
+    pub release: u32,
+}
+
+#[derive(Debug, Subcommand)]
+pub(crate) enum BlockCommand {
+    /// Create a standalone Liquid block offline
+    Init {
+        #[arg(value_name = "KEY", conflicts_with = "key")]
+        positional_key: Option<String>,
+        #[arg(long)]
+        key: Option<String>,
+        #[arg(long)]
+        name: Option<String>,
+        #[arg(long, value_name = "PATH")]
+        dir: Option<PathBuf>,
+        #[arg(long)]
+        no_input: bool,
+    },
+    /// Validate the manifest and bundle offline
+    Validate(BlockFiles),
+    /// Render mock props locally with live reload
+    Dev {
+        #[arg(long, default_value = ".", value_name = "PATH")]
+        dir: PathBuf,
+        #[arg(long, default_value_t = 4173)]
+        port: u16,
+        #[arg(long, default_value = "section", value_parser = ["section", "columns"])]
+        slot: String,
+        #[arg(long, default_value = "en", value_parser = ["en", "de", "ar"])]
+        locale: String,
+    },
+    /// List one page of registered blocks
+    List(BlockPage),
+    /// List one page of releases for a block
+    Versions {
+        #[command(flatten)]
+        page: BlockPage,
+        #[arg(long, value_parser = crate::blocks::parse_key)]
+        key: String,
+    },
+    /// Upload an immutable draft or publish it immediately
+    Push {
+        #[command(flatten)]
+        files: BlockFiles,
+        #[arg(long, value_parser = serial)]
+        tenant: u32,
+        #[arg(long, conflicts_with = "promote")]
+        draft: bool,
+        #[arg(long)]
+        promote: bool,
+    },
+    /// Request a single-use draft preview for the expected staging host
+    Preview {
+        #[command(flatten)]
+        target: BlockRelease,
+        #[arg(long)]
+        host: String,
+    },
+    /// Activate a draft
+    Promote(BlockRelease),
+    /// Restore a published release
+    Rollback(BlockRelease),
+    /// Deprecate an inactive release
+    Deprecate(BlockRelease),
 }
 
 #[cfg(test)]

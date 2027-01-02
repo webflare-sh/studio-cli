@@ -1,0 +1,10 @@
+{
+  "title": { "en": "Garden club", "de": "Gartenclub" },
+  "price": 12,
+  "billing": "monthly",
+  "benefits": [
+    { "detail": { "en": "Seasonal seed packs", "de": "Saisonale Saatgutpakete" } },
+    { "detail": { "en": "Monthly workshops", "de": "Monatliche Workshops" } }
+  ],
+  "action": { "kind": "page", "href": "/join" }
+}

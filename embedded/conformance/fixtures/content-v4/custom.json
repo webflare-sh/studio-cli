@@ -1,0 +1,70 @@
+{
+  "block": {
+    "blockType": "customBlock",
+    "blockKey": "offer",
+    "releaseVersion": "1.0.0",
+    "schemaVersion": 1,
+    "releaseId": 7,
+    "releaseDigest": "b20df08bc1fbb31a74530358bff7caebe307d96f2685d12f0a2a7ada09d9cf39",
+    "stylesUrl": null,
+    "props": {
+      "title": "Tea & <seeds>",
+      "action": {
+        "kind": "page",
+        "href": "/visit"
+      }
+    }
+  },
+  "bundle": {
+    "manifest": {
+      "manifestVersion": 1,
+      "themeApiVersion": 1,
+      "contentApiVersion": 4,
+      "liquidContractVersion": 1,
+      "key": "offer",
+      "labels": {
+        "en": "Offer",
+        "de": "Angebot"
+      },
+      "runtime": "liquid",
+      "schemaVersion": 1,
+      "releaseVersion": "1.0.0",
+      "template": "offer.liquid",
+      "partials": {
+        "title": "partials/title.liquid"
+      },
+      "slots": [
+        "section",
+        "columns"
+      ],
+      "fields": [
+        {
+          "name": "title",
+          "label": {
+            "en": "Offer",
+            "de": "Angebot"
+          },
+          "localized": false,
+          "required": false,
+          "type": "text"
+        },
+        {
+          "name": "action",
+          "label": {
+            "en": "Offer",
+            "de": "Angebot"
+          },
+          "localized": false,
+          "required": false,
+          "type": "link"
+        }
+      ]
+    },
+    "templates": {
+      "offer.liquid": "{% wf_link props.action %}{% render \"title\", value: block.props.title %}{% endwf_link %}",
+      "partials/title.liquid": "<strong>{{ value }}</strong>"
+    },
+    "digest": "b20df08bc1fbb31a74530358bff7caebe307d96f2685d12f0a2a7ada09d9cf39",
+    "assets": []
+  }
+}

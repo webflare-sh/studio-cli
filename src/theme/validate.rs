@@ -16,7 +16,7 @@ pub(super) fn validated_manifest(
     let entries = if metadata.is_dir() {
         read_bundle(path, limits)?
     } else {
-        check_manifest_size(metadata.len(), limits)?;
+        check_manifest_size(metadata.len(), limits, "theme.json")?;
         let entry = read_entry(path, "theme.json".into(), metadata.len())?;
         if let BundleData::Text(text) = &entry.data {
             return renderer.parse_theme_manifest_raw(text);

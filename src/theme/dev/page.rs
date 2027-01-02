@@ -59,7 +59,9 @@ fn layout(
         instance_id,
         doc_rev,
         css_rev,
+        ..
     } = revisions;
+    let error_title = revisions.error_title;
     let mock_css = include_str!("platform.css");
     let script = include_str!("client.js");
     let hidden = if diagnostic.is_empty() { "hidden" } else { "" };
@@ -77,7 +79,7 @@ fn layout(
 <body>
 {body}
 <aside data-wf-dev-error role="alert" dir="ltr" {hidden}>
-<h1>Theme preview error</h1>
+<h1>{error_title}</h1>
 <pre>{diagnostic}</pre>
 </aside>
 <script data-instance-id="{instance_id}" data-doc-rev="{doc_rev}" data-css-rev="{css_rev}">{script}</script>
@@ -124,7 +126,7 @@ pub(super) fn error(error: &CliError, request: &PreviewRequest, revisions: &Revi
     layout(
         locale,
         if locale == "ar" { "rtl" } else { "ltr" },
-        "Theme preview error",
+        revisions.error_title,
         "",
         "",
         &escape(&format!("{diagnostic:#}")),
