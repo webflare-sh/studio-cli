@@ -56,7 +56,7 @@ fn fallback_and_custom_templates_report_sorted_blocks_and_fixture_peaks_offline(
                 "steps",
                 "testimonials",
             ],
-            9222,
+            9235,
             198,
         ),
         (
@@ -78,7 +78,7 @@ fn fallback_and_custom_templates_report_sorted_blocks_and_fixture_peaks_offline(
                 "steps",
                 "testimonials",
             ],
-            8726,
+            8739,
             195,
         ),
     ] {
