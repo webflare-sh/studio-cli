@@ -558,6 +558,38 @@ fn validation_diagnostics_retain_the_server_code_and_location() {
 }
 
 #[test]
+fn client_errors_show_the_first_studio_message_in_both_formats() {
+    let mock = Mock::new();
+    for (status, exit, code) in [
+        (403, 4, "forbidden"),
+        (404, 5, "not-found"),
+        (409, 5, "conflict"),
+        (422, 3, "release-validation"),
+        (429, 5, "request-failed"),
+    ] {
+        for json in [true, false] {
+            let (output, _) = mock.exchange(
+                mock.command("promote", json).args(["--release", "73"]),
+                exit,
+                status,
+                json!({"errors":[
+                    {"message":format!("Rejected request for {TOKEN}")},
+                    {"message":"Second error."}
+                ]}),
+            );
+            assert!(!output.contains("Second error."));
+            if json {
+                let error = response(&output, false);
+                assert_eq!(error["message"], "Rejected request for [REDACTED]");
+                assert_eq!(error["code"], code);
+            } else {
+                assert!(output.contains("error: Rejected request for [REDACTED]"));
+            }
+        }
+    }
+}
+
+#[test]
 fn auth_and_transition_errors_have_actionable_hints() {
     let mock = Mock::new();
     for (name, status, exit, family, code, hints) in [

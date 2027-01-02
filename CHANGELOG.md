@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0
+
+- Create, validate and preview custom Liquid blocks locally with `blocks init`,
+  `blocks validate` and `blocks dev`. Generate TypeScript declarations with
+  `blocks validate --types` or `blocks push --types`.
+- List tenant blocks and their releases with `blocks list` and `blocks versions`.
+  Upload drafts with `blocks push`, preview them on staging with `blocks preview`
+  and manage releases with `blocks promote`, `blocks rollback` and `blocks deprecate`.
+- Try the [pricing-card example](examples/pricing-card) with localized text,
+  billing options and a list of features.
+- Sync the embedded renderer with Studio's C5 export for custom blocks and
+  bundle the v1 block manifest schema.
+- Show Studio's error message for HTTP 4xx responses in both text and JSON
+  output for theme and blocks commands. Empty responses keep the existing
+  status-based messages.
+
 ## 0.1.0
 
 First public release of the Webflare Studio CLI.

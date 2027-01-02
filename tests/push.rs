@@ -327,11 +327,15 @@ fn remote_errors_have_stable_exit_codes_and_redact_echoed_tokens() {
         let error = response(&output, false);
         assert_eq!(error["family"], family);
         assert_eq!(error["code"], code);
+        if (400..500).contains(&status) {
+            assert_eq!(error["message"], "Rejected value [REDACTED]");
+        } else {
+            assert!(!output.contains("Rejected value"));
+        }
         if status == 409 {
             assert!(error["hint"].as_str().unwrap().contains("version"));
         }
         if exit == 3 {
-            assert_eq!(error["message"], "Rejected value [REDACTED]");
             assert_eq!(error["file"], "theme.json");
             assert_eq!(error["line"], 2);
             assert_eq!(error["column"], 4);
