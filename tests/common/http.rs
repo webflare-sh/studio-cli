@@ -101,7 +101,12 @@ impl Mock {
                         requests.push(Request::read(&stream, self.token));
                         let (status, body) = responses.next().unwrap_or((500, Value::Null));
                         if status != 0 {
-                            let text = body.to_string();
+                            // Use null in the script for a response with no body.
+                            let text = if body.is_null() {
+                                String::new()
+                            } else {
+                                body.to_string()
+                            };
                             write!(stream, "HTTP/1.1 {status} Mock\r\n").unwrap();
                             if status == 302 {
                                 write!(stream, "Location: {}/redirected\r\n", self.url()).unwrap();

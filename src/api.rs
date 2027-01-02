@@ -79,13 +79,30 @@ impl<'a> Releases<'a> {
     }
 
     fn http_error(&self, mut response: Response<Body>, operation: Operation) -> Diagnostic {
-        use Operation::{Lifecycle, Upload};
         let status = response.status().as_u16();
         if self.config.contains_token(&status.to_string()) {
             return invalid_response();
         }
+        let mut diagnostic = self.status_error(status, &operation);
+        if !response.status().is_client_error() {
+            return diagnostic;
+        }
+        let Some(error) = studio_error(&mut response) else {
+            return diagnostic;
+        };
+        diagnostic.message = self.config.redact(&error.message);
+        // Only validation responses can supply a diagnostic code and location.
+        if diagnostic.family == Family::Bundle {
+            let block_upload = self.block && matches!(operation, Operation::Upload);
+            error.apply_validation_details(self.config, &mut diagnostic, block_upload);
+        }
+        checked_response(self.config, diagnostic).unwrap_or_else(|error| error)
+    }
+
+    fn status_error(&self, status: u16, operation: &Operation) -> Diagnostic {
+        use Operation::{Lifecycle, Upload};
         if self.block {
-            match (status, &operation) {
+            match (status, operation) {
                 (401 | 403, _) => {
                     let code = match operation {
                         Upload => "upload-denied",
@@ -118,20 +135,12 @@ impl<'a> Releases<'a> {
                     .with_hint("Check blocks versions. An active release cannot be deprecated.");
                 }
                 (400 | 413 | 422, Upload) => {
-                    let body = read_body(&mut response).unwrap_or_default();
-                    let mut error =
-                        validation_error(self.config, status, &body, "upload-validation");
-                    if error.code == "upload-validation" {
-                        error.message =
-                            format!("Studio rejected the block release (HTTP {status}).");
-                    }
-                    // Studio's block validator returns a code and a file without
-                    // a family. Resolve shared codes in a stable order.
-                    if error.family == Family::Bundle {
-                        error.family = blocks::validation_family(&error);
-                    }
-                    return error
-                        .with_hint("Check the block with webflare-studio blocks validate.");
+                    return Diagnostic::new(
+                        Family::Bundle,
+                        "upload-validation",
+                        format!("Studio rejected the block release (HTTP {status})."),
+                    )
+                    .with_hint("Check the block with webflare-studio blocks validate.");
                 }
                 (_, Upload) => {
                     return Diagnostic::new(
@@ -143,7 +152,7 @@ impl<'a> Releases<'a> {
                 _ => {}
             }
         }
-        match (status, &operation) {
+        match (status, operation) {
             (200..=299, Lifecycle) => invalid_response(),
             (401 | 403, Upload) => Diagnostic::new(
                 Family::Auth,
@@ -198,8 +207,16 @@ impl<'a> Releases<'a> {
                     Upload => "upload-validation",
                     Lifecycle => "release-validation",
                 };
-                let body = read_body(&mut response).unwrap_or_default();
-                validation_error(self.config, status, &body, fallback)
+                Diagnostic::new(
+                    Family::Bundle,
+                    fallback,
+                    format!("Studio rejected the theme release (HTTP {status})."),
+                )
+                .with_hint(
+                    "Check settings compatibility with webflare-studio theme validate \
+                     --previous <PATH>. Fix validation errors and upload a new version \
+                     for changed files.",
+                )
             }
             (_, Upload) => Diagnostic::new(
                 Family::Network,
@@ -253,61 +270,56 @@ fn present_digest<'de, D: Deserializer<'de>>(value: D) -> Result<Option<String>,
 }
 
 #[derive(Deserialize)]
-struct ValidationErrors {
-    errors: Vec<ValidationError>,
+struct StudioErrors {
+    errors: Vec<StudioError>,
 }
 
 #[derive(Deserialize)]
-struct ValidationError {
+struct StudioError {
     family: Option<String>,
-    code: String,
+    code: Option<String>,
     message: String,
     file: Option<String>,
     line: Option<usize>,
     column: Option<usize>,
 }
 
-fn validation_error(
-    config: &RemoteConfig,
-    status: u16,
-    body: &[u8],
-    fallback_code: &str,
-) -> Diagnostic {
-    const HINT: &str = "Check settings compatibility with webflare-studio theme validate \
-                        --previous <PATH>. Fix validation errors and upload a new version \
-                        for changed files.";
+fn studio_error(response: &mut Response<Body>) -> Option<StudioError> {
+    let body = read_body(response).ok()?;
+    let StudioErrors { errors } = serde_json::from_slice(&body).ok()?;
     // Match the single diagnostic returned by local validation.
-    let first = serde_json::from_slice::<ValidationErrors>(body)
-        .ok()
-        .and_then(|response| response.errors.into_iter().next());
-    let Some(error) = first else {
-        return Diagnostic::new(
-            Family::Bundle,
-            fallback_code,
-            format!("Studio rejected the theme release (HTTP {status})."),
-        )
-        .with_hint(HINT);
-    };
-    // An unknown family must not change the validation exit status or lose the code.
-    let family = match error.family.as_deref() {
-        Some("manifest") => Family::Manifest,
-        Some("liquid") => Family::Liquid,
-        Some("render") => Family::Render,
-        Some("css") => Family::Css,
-        Some("settings") => Family::Settings,
-        None if error.code == "incompatible-settings" => Family::Manifest,
-        _ => Family::Bundle,
-    };
-    let mut diagnostic = Diagnostic::new(
-        family,
-        config.redact(&error.code),
-        config.redact(&error.message),
-    )
-    .with_hint(HINT);
-    diagnostic.file = error.file.map(|file| config.redact(&file).into());
-    diagnostic.line = error.line;
-    diagnostic.column = error.column;
-    checked_response(config, diagnostic).unwrap_or_else(|error| error)
+    errors
+        .into_iter()
+        .find(|error| !error.message.trim().is_empty())
+}
+
+impl StudioError {
+    fn apply_validation_details(
+        self,
+        config: &RemoteConfig,
+        diagnostic: &mut Diagnostic,
+        block_upload: bool,
+    ) {
+        let Some(code) = self.code else {
+            return;
+        };
+        diagnostic.code = config.redact(&code);
+        diagnostic.file = self.file.map(|file| config.redact(&file).into());
+        diagnostic.line = self.line;
+        diagnostic.column = self.column;
+        // An unknown family must not change the validation exit status or lose the code.
+        diagnostic.family = match self.family.as_deref() {
+            Some("manifest") => Family::Manifest,
+            Some("liquid") => Family::Liquid,
+            Some("render") => Family::Render,
+            Some("css") => Family::Css,
+            Some("settings") => Family::Settings,
+            None if code == "incompatible-settings" => Family::Manifest,
+            // Studio's block validator can return just a code and a file.
+            _ if block_upload => blocks::validation_family(diagnostic),
+            _ => Family::Bundle,
+        };
+    }
 }
 
 fn api_agent(url: &str) -> Agent {

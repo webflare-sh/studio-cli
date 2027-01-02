@@ -326,7 +326,13 @@ fn explicit_placement_and_mock_reload() {
 }
 
 fn remote(mock: &Mock, action: &str) -> Command {
-    let mut command = cli(&[action, "--tenant", "42", "--json"]);
+    let mut command = remote_text(mock, action);
+    command.arg("--json");
+    command
+}
+
+fn remote_text(mock: &Mock, action: &str) -> Command {
+    let mut command = cli(&[action, "--tenant", "42"]);
     command
         .env("WEBFLARE_API_URL", mock.url())
         .env("WEBFLARE_API_TOKEN", mock.token);
@@ -461,6 +467,52 @@ fn registry_history_preview_and_transitions() {
 }
 
 #[test]
+fn all_remote_blocks_commands_show_studio_errors() {
+    let mock = Mock::new();
+    let project = project();
+    for (action, args) in [
+        ("list", &[][..]),
+        ("versions", &["--key", "offer"]),
+        ("push", &[]),
+        ("preview", &["--release", "7", "--host", "garden.test"]),
+        ("promote", &["--release", "7"]),
+        ("rollback", &["--release", "7"]),
+        ("deprecate", &["--release", "7"]),
+    ] {
+        let body =
+            json!({"errors":[{"message":"Extension access denied.","reason":"plan-required"}]});
+        let mut command = remote_text(&mock, action);
+        command.current_dir(&project.0).args(args);
+        let (text, _) = mock.exchange(&mut command, 4, 403, body.clone());
+        assert!(text.contains("error: Extension access denied."), "{action}");
+
+        let (out, _) = mock.exchange(command.arg("--json"), 4, 403, body);
+        let error = response(&out, false);
+        assert_eq!(error["message"], "Extension access denied.", "{action}");
+        assert_eq!(error["family"], "auth");
+        assert_eq!(
+            error["code"],
+            if action == "push" {
+                "upload-denied"
+            } else {
+                "forbidden"
+            }
+        );
+        assert!(out.contains("Growth or Enterprise"));
+    }
+
+    let (out, _) = mock.exchange(
+        remote(&mock, "push").current_dir(&project.0),
+        3,
+        422,
+        json!({"errors":[{"message":"Missing block manifest."}]}),
+    );
+    let error = response(&out, false);
+    assert_eq!(error["message"], "Missing block manifest.");
+    assert_eq!(error["code"], "upload-validation");
+}
+
+#[test]
 fn handles_auth_conflicts_and_remote_validation() {
     let mock = Mock::new();
     let project = project();
@@ -477,6 +529,7 @@ fn handles_auth_conflicts_and_remote_validation() {
         );
         let error = response(&out, false);
         assert_eq!(error["code"], code);
+        assert!(out.contains(&format!("HTTP {status}")));
         if status == 403 {
             assert!(out.contains("Growth or Enterprise"));
         }
