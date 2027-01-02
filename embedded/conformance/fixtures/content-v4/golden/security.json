@@ -23,6 +23,12 @@
     "nesting": "unsafe-declaration",
     "platform token": "unsafe-declaration",
     "input override": "unsafe-declaration",
+    "conditional palette": "unsafe-selector",
+    "translucent palette": "unsafe-declaration",
+    "local form paint": "unsafe-declaration",
+    "form border fallback": "unsafe-declaration",
+    "raw consent background": "unsafe-declaration",
+    "consent border as text": "unsafe-declaration",
     "forged setting": "unsafe-declaration",
     "unknown token": "unsafe-declaration",
     "escaped token": "invalid-syntax",
@@ -83,7 +89,8 @@
     "transparent alpha variable": "unsafe-declaration",
     "blocking overlay": "unsafe-declaration",
     "generated controls": "unsafe-declaration",
-    "unapproved font": "unsafe-at-rule"
+    "unapproved font": "unsafe-at-rule",
+    "duplicatePalette": "unsafe-declaration"
   },
   "svg": {
     "script": "unsafe-svg",

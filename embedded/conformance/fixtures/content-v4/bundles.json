@@ -11,7 +11,7 @@
     "shell.liquid": "{% wf_header %}<main>{% wf_sections %}</main>{% wf_footer %}",
     "header.liquid": "<header><svg viewBox=\"0 0 8 8\" aria-labelledby=\"name\"><title id=\"name\">Leaf</title><circle cx=\"4\" cy=\"4\" r=\"3\" fill=\"var(--wf-action)\"/></svg>{% if settings.showName %}{% wf_link home %}{{ site.settings.siteName }}{% endwf_link %}{% endif %}<p>{{ settings.caption }} {{ settings.note }}</p><nav>{% for item in page.alternates %}{% wf_link item %}{{ item.nativeName }}{% endwf_link %}{% endfor %}</nav></header>",
     "footer.liquid": "<footer>{{ site.footer.text }}{% if site.consent %} · {{ site.consent.title }}{% endif %}</footer>",
-    "theme.css": "[data-theme=\"garden\"] main { padding: var(--wf-theme-gap); color: var(--wf-text) }",
+    "theme.css": "[data-theme=\"garden\"] main { padding: var(--wf-theme-gap); color: var(--wf-text) }[data-theme=\"garden\"] { --wf-default-surface-dark: #141413; --wf-default-border-dark: #141413; --wf-form-control-background: var(--wf-well); --wf-form-control-border-color: var(--wf-border); --wf-consent-panel-border-color: var(--wf-border) }",
     "hero.liquid": "<div class=\"lead\"><h2>{{ block.heading }}</h2>{% wf_slot \"content\" %}{% wf_slot \"media\" %}</div>",
     "columns.liquid": "<div class=\"columns\"><div>{% wf_slot \"left\" %}</div><div>{% wf_slot \"right\" %}</div></div>",
     "form.liquid": "<div>{% wf_form %}</div>",

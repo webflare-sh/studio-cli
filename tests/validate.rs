@@ -32,12 +32,14 @@ fn response(command: &mut Command, status: i32) -> Value {
 #[test]
 fn fallback_and_custom_templates_report_sorted_blocks_and_fixture_peaks_offline() {
     // The mixed fixture supplies four custom templates and uses nine platform fallbacks.
-    for (name, version, files, bytes, templates, fallbacks, output, nodes) in [
+    for (name, version, files, bytes, css, max_css, templates, fallbacks, output, nodes) in [
         (
             "fallback",
             "1.0.0",
             5,
             1636,
+            451,
+            4082,
             vec![],
             vec![
                 "columns",
@@ -61,7 +63,9 @@ fn fallback_and_custom_templates_report_sorted_blocks_and_fixture_peaks_offline(
             "mixed",
             "1.1.0",
             9,
-            1979,
+            2221,
+            897,
+            4896,
             vec!["columns", "form", "hero", "richText"],
             vec![
                 "cta",
@@ -90,11 +94,11 @@ fn fallback_and_custom_templates_report_sorted_blocks_and_fixture_peaks_offline(
                     "contentApiVersion": 4
                 },
                 "files": {"count": files, "totalBytes": bytes},
-                "stylesheetBytes": 451,
+                "stylesheetBytes": css,
                 "templateBlocks": templates,
                 "fallbackBlocks": fallbacks,
                 "fixtures": {
-                    "count": 4, "maxCssBytes": 3962, "maxOutputBytes": output, "maxNodes": nodes,
+                    "count": 4, "maxCssBytes": max_css, "maxOutputBytes": output, "maxNodes": nodes,
                     "maxSvg": 1, "maxIterations": 4
                 }
             })
@@ -108,11 +112,11 @@ fn fallback_and_custom_templates_report_sorted_blocks_and_fixture_peaks_offline(
         for expected in [
             format!("Validated Garden (garden) {version}"),
             "Schema v2, Manifest v1, Theme API v1, Liquid contract v1, Content API v4".into(),
-            format!("{files} files ({bytes} bytes), 451 bytes of compiled CSS"),
+            format!("{files} files ({bytes} bytes), {css} bytes of compiled CSS"),
             format!("Provided block templates  {provided}"),
             format!("Platform fallbacks        {}", fallbacks.join(", ")),
             format!(
-                "Peaks across 4 fixtures  3962 CSS bytes, {output} output bytes, {nodes} nodes, SVG count 1, 4 iterations"
+                "Peaks across 4 fixtures  {max_css} CSS bytes, {output} output bytes, {nodes} nodes, SVG count 1, 4 iterations"
             ),
         ] {
             assert!(human.contains(&expected), "{human}");

@@ -124,7 +124,10 @@ validation reports keyed by bundle and actual error codes in case order.
   `Webflare.resolveThemeSettings(manifest, overrides, options)` with locale,
   default locale, optional source schema and image and page lookup functions.
   Compare both settings and diagnostics. `Webflare.generateTokenCss(report,
-  { settings, branding })` uses the same resolved values as the page.
+  { settings, branding })` uses the same resolved values as the page. Keep
+  the report's `stylesheetTokens` with its manifest and files. They carry
+  static palette defaults, section-aware form bindings and menu inks.
+  The mixed fixture exercises contrast adjustment and local form colors.
 - `errors.json` pairs original bundle entries with the first expected diagnostic
   (`family` and `code`) and an optional previous release. Arrays in data position
   are bytes. The security corpus checks rejected CSS under the `demo` scope and
