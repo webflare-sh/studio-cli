@@ -197,11 +197,41 @@ fn noninteractive_defaults_reproduce_the_complete_starter() {
 }
 
 #[test]
+fn positional_name_creates_the_theme_in_its_key_directory() {
+    let workspace = Workspace::new("positional");
+    let output = workspace.run(&["theme", "init", "garden"], 0);
+    assert!(output.contains("Initialized garden (garden)"), "{output}");
+    assert!(workspace.0.join("garden/theme.json").is_file());
+}
+
+#[test]
+fn positional_name_with_dir_reports_the_selected_destination_in_json() {
+    let workspace = Workspace::new("positional-dir");
+    let init = workspace.init(&["Rose Garden", "--dir", "custom"], 0);
+    assert_eq!(init["dir"], "custom");
+    assert_eq!(init["name"], "Rose Garden");
+    assert_eq!(init["key"], "rose-garden");
+    assert!(workspace.0.join("custom/theme.json").is_file());
+    assert!(!workspace.0.join("rose-garden").exists());
+}
+
+#[test]
+fn positional_name_conflicts_with_name_flag_before_writing() {
+    let workspace = Workspace::new("name-conflict");
+    let error = workspace.run(&["theme", "init", "garden", "--name", "Garden"], 2);
+    assert!(error.contains("cannot be used with"), "{error}");
+    assert!(error.contains("--name"), "{error}");
+    let error = workspace.init(&["--name", "garden", "garden"], 2);
+    assert_eq!(error["code"], "invalid-arguments");
+    assert!(fs::read_dir(&workspace.0).unwrap().next().is_none());
+}
+
+#[test]
 fn identical_names_produce_identical_files_and_safe_json_in_different_directories() {
     let workspace = Workspace::new("determinism");
     let name = r#"AcME_42 ... "Köln" \ Studio!"#;
     let key = "acme-42-k-ln-studio";
-    let first = workspace.init(&["--name", name], 0);
+    let first = workspace.init(&[name], 0);
     assert_eq!(first["dir"], json!(Path::new(".").join(key)));
     assert_eq!(first["key"], key);
     workspace.init(&["--dir", "other", "--name", name, "--no-input"], 0);

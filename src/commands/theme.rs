@@ -13,12 +13,14 @@ pub(crate) fn run(
     let remote = || config.expect("remote command requires configuration")();
     match command {
         ThemeCommand::Init {
+            positional_name,
             dir,
             name,
             template,
             no_input,
             force,
         } => {
+            let name = positional_name.or(name);
             let report = theme::init(dir, name, template, no_input || json, force)?;
             diagnostics::success("init", report, json)
         }

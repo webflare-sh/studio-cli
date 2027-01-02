@@ -4,7 +4,7 @@
 Starter project. Everything through the draft dry run works offline.
 
 ```sh
-webflare-studio theme init --name Garden --dir ./garden --no-input
+webflare-studio theme init garden
 cd garden
 webflare-studio theme dev --list-scenarios
 webflare-studio theme dev --scenario default
