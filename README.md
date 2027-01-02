@@ -6,17 +6,44 @@ staging tenant and manage published releases in Studio.
 
 [Build your first theme](docs/onboarding.md) with the offline preview scenarios.
 
-## Build and install
+## Install
+
+Download your platform's archive and `SHA256SUMS.txt` from the same
+[GitHub release](https://github.com/webflare-sh/studio-cli/releases).
+
+| Platform | Archive suffix |
+| --- | --- |
+| Linux x64 | `x86_64-unknown-linux-gnu.tar.gz` |
+| Linux arm64 | `aarch64-unknown-linux-gnu.tar.gz` |
+| macOS arm64 (Apple silicon) | `aarch64-apple-darwin.tar.gz` |
+| macOS x64 (Intel) | `x86_64-apple-darwin.tar.gz` |
+| Windows x64 | `x86_64-pc-windows-msvc.zip` |
+
+To verify the download, run `sha256sum <archive>` on Linux,
+`shasum -a 256 <archive>` on macOS, or `Get-FileHash -Algorithm SHA256 <archive>`
+in Windows PowerShell. Replace `<archive>` with the downloaded filename and
+compare the hash with its entry in `SHA256SUMS.txt`.
+
+If the hashes match, extract the archive, move `webflare-studio`
+(`webflare-studio.exe` on Windows) to a directory on your `PATH`, and run
+`webflare-studio info --json` to check the installation.
+
+### Install from source
 
 Use Rust 1.85 or newer and a C compiler for QuickJS. The build uses prebuilt
-bindings and needs neither libclang nor Node.js. From the repository root, run
+bindings and needs neither libclang nor Node.js.
+
+```sh
+cargo install --locked --git https://github.com/webflare-sh/studio-cli
+```
+
+From a local checkout, install with `cargo install --locked --path .` or
+build and run without installing.
 
 ```sh
 cargo build --locked
 cargo run --locked -- info --json
 ```
-
-Install the binary on your Cargo path with `cargo install --locked --path .`.
 
 ## Vendored renderer
 

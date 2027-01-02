@@ -1,6 +1,6 @@
 # Build and preview a Liquid theme
 
-[Install the CLI](../README.md#build-and-install), then start with a fresh
+[Install the CLI](../README.md#install), then start with a fresh
 Starter project. Everything through the draft dry run works offline.
 
 ```sh
