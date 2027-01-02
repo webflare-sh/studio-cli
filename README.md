@@ -377,7 +377,7 @@ contract versions.
     "contentApiVersion": 4,
     "manifestVersion": 1,
     "rendererVersion": 1,
-    "conformanceDigest": "560db452fff47074bcf96734d596f35c5fa7e6f550194b27d5628826f1b61448"
+    "conformanceDigest": "de24b244a2247629a590a27ca17483ac0eca4b1ef6f3f02288bc91c204ac0616"
   }
 }
 ```
