@@ -84,6 +84,11 @@ impl<'a> Releases<'a> {
             return invalid_response();
         }
         let mut diagnostic = self.status_error(status, &operation);
+        // A credential can also match a word in the built-in hint. Redact it
+        // before checking the response so the hint cannot change the exit code.
+        if let Some(hint) = &mut diagnostic.hint {
+            *hint = self.config.redact(hint).into();
+        }
         if !response.status().is_client_error() {
             return diagnostic;
         }
@@ -271,7 +276,7 @@ fn present_digest<'de, D: Deserializer<'de>>(value: D) -> Result<Option<String>,
 
 #[derive(Deserialize)]
 struct StudioErrors {
-    errors: Vec<StudioError>,
+    errors: Vec<serde_json::Value>,
 }
 
 #[derive(Deserialize)]
@@ -287,9 +292,10 @@ struct StudioError {
 fn studio_error(response: &mut Response<Body>) -> Option<StudioError> {
     let body = read_body(response).ok()?;
     let StudioErrors { errors } = serde_json::from_slice(&body).ok()?;
-    // Match the single diagnostic returned by local validation.
+    // A malformed entry should not discard a usable sibling.
     errors
         .into_iter()
+        .filter_map(|entry| serde_json::from_value::<StudioError>(entry).ok())
         .find(|error| !error.message.trim().is_empty())
 }
 

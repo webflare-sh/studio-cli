@@ -102,6 +102,19 @@ impl Diagnostic {
     }
 }
 
+// Escape only controls and line separators, leaving printable Unicode intact.
+fn terminal_text(text: &str) -> String {
+    let mut output = String::with_capacity(text.len());
+    for ch in text.chars() {
+        if ch.is_control() || matches!(ch, '\u{2028}' | '\u{2029}') {
+            output.extend(ch.escape_debug());
+        } else {
+            output.push(ch);
+        }
+    }
+    output
+}
+
 impl fmt::Display for Diagnostic {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let mut message = self.message.as_str();
@@ -111,7 +124,7 @@ impl fmt::Display for Diagnostic {
                 (Some(line), None) => format!("{file}:{line}"),
                 (None, _) => file.to_string(),
             };
-            write!(f, "{location}: ")?;
+            write!(f, "{}: ", terminal_text(&location))?;
             if let Some(rest) = message.strip_prefix(&location) {
                 if let Some(detail) = rest.strip_prefix(':') {
                     message = detail.trim_start();
@@ -122,10 +135,15 @@ impl fmt::Display for Diagnostic {
                 }
             }
         }
-        write!(f, "error: {message}")?;
+        // Clap supplies its own multiline usage text for CLI errors.
+        if self.family == Family::Cli {
+            write!(f, "error: {message}")?;
+        } else {
+            write!(f, "error: {}", terminal_text(message))?;
+        }
         if self.exit_code() == ExitCode::Validation {
             let family = format!("{:?}", self.family).to_ascii_lowercase();
-            write!(f, " [{family}/{}]", self.code)?;
+            write!(f, " [{family}/{}]", terminal_text(&self.code))?;
         }
         if let Some(hint) = &self.hint {
             write!(f, "\nhint: {hint}")?;

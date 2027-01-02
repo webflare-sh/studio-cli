@@ -513,6 +513,75 @@ fn all_remote_blocks_commands_show_studio_errors() {
 }
 
 #[test]
+fn remote_diagnostics_escape_controls_only_in_text() {
+    let mock = Mock::new();
+    let project = project();
+    let body = json!({"errors":[{
+        "family": "css",
+        "file": format!("café\r{TOKEN}.css"),
+        "line": 7,
+        "column": 2,
+        "code": format!("bad\t{TOKEN}\u{9b}"),
+        "message": format!("Denied 🪴 \u{1b}[31m{TOKEN}\nnext\u{7}\u{2028}end")
+    }]});
+    let mut command = remote_text(&mock, "push");
+    command.current_dir(&project.0);
+    let (text, _) = mock.exchange(&mut command, 3, 422, body.clone());
+    assert_eq!(
+        text,
+        concat!(
+            r"café\r[REDACTED].css:7:2: error: Denied 🪴 \u{1b}[31m[REDACTED]\nnext\u{7}\u{2028}end",
+            r" [css/bad\t[REDACTED]\u{9b}]",
+            "\nhint: Check the block with webflare-studio blocks validate.\n"
+        )
+    );
+
+    let (out, _) = mock.exchange(command.arg("--json"), 3, 422, body);
+    let error = response(&out, false);
+    assert_eq!(error["file"], "café\r[REDACTED].css");
+    assert_eq!(error["line"], 7);
+    assert_eq!(error["column"], 2);
+    assert_eq!(error["code"], "bad\t[REDACTED]\u{9b}");
+    assert_eq!(
+        error["message"],
+        "Denied 🪴 \u{1b}[31m[REDACTED]\nnext\u{7}\u{2028}end"
+    );
+}
+
+#[test]
+fn remote_diagnostics_keep_auth_status_when_the_hint_contains_the_token() {
+    let mock = Mock::with_token("token");
+    let body = json!({"errors":[{"message":"Denied: token\r\nretry"}]});
+    let mut command = remote_text(&mock, "list");
+    let (text, _) = mock.exchange(&mut command, 4, 403, body.clone());
+    assert!(text.starts_with("error: Denied: [REDACTED]\\r\\nretry\nhint: "));
+    assert!(text.contains("Growth or Enterprise"));
+
+    let (out, _) = mock.exchange(command.arg("--json"), 4, 403, body);
+    let error = response(&out, false);
+    assert_eq!(error["family"], "auth");
+    assert_eq!(error["code"], "forbidden");
+    assert_eq!(error["message"], "Denied: [REDACTED]\r\nretry");
+    assert!(
+        error["hint"]
+            .as_str()
+            .unwrap()
+            .contains("Growth or Enterprise")
+    );
+}
+
+#[test]
+fn remote_diagnostics_skip_malformed_entries() {
+    let mock = Mock::new();
+    let body = json!({"errors":[
+        {"message":false}, {"message":" "}, {"message":"Access denied."},
+        {"message":"Invalid location", "line":"bad"}
+    ]});
+    let (out, _) = mock.exchange(&mut remote(&mock, "list"), 4, 403, body);
+    assert_eq!(response(&out, false)["message"], "Access denied.");
+}
+
+#[test]
 fn handles_auth_conflicts_and_remote_validation() {
     let mock = Mock::new();
     let project = project();
